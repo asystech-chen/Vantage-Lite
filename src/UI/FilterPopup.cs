@@ -98,7 +98,7 @@ namespace VantageLite.UI
             _siteLabel.Text = site;
             _siteLabel.AutoEllipsis = true;
             _siteLabel.SetBounds(pad, y, innerWidth - _power.Width - S(8), siteHeight);
-            y += siteHeight;
+            y += Math.Max(siteHeight, _power.Height + S(2));
 
             _sessionLabel = CreateLabel(palette.TextSecondary, _smallFont);
             _sessionLabel.SetBounds(pad, y + S(1), innerWidth, sessionHeight);
@@ -160,6 +160,7 @@ namespace VantageLite.UI
             Controls.Add(_listsPanel);
             Controls.Add(_manageLink);
             Controls.Add(_reloadLink);
+            _power.BringToFront();
 
             ClientSize = new Size(S(BaseWidth), y);
 
@@ -184,6 +185,7 @@ namespace VantageLite.UI
         {
             Label label = new Label();
             label.AutoSize = false;
+            label.BackColor = Color.Transparent;
             label.Font = font;
             label.ForeColor = color;
             label.TextAlign = ContentAlignment.TopLeft;
@@ -416,6 +418,7 @@ namespace VantageLite.UI
                 _name.Text = info.Name;
                 _name.Font = nameFont;
                 _name.ForeColor = palette.TextPrimary;
+                _name.BackColor = Color.Transparent;
                 _name.AutoEllipsis = true;
                 _name.UseMnemonic = false;
                 _name.TextAlign = ContentAlignment.MiddleLeft;
@@ -424,6 +427,7 @@ namespace VantageLite.UI
                 _count.Text = info.RuleCount.ToString();
                 _count.Font = smallFont;
                 _count.ForeColor = palette.TextSecondary;
+                _count.BackColor = Color.Transparent;
                 _count.TextAlign = ContentAlignment.MiddleRight;
                 _count.UseMnemonic = false;
 

@@ -1,10 +1,13 @@
 using System;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows.Forms;
 using VantageLite.App;
 using VantageLite.Browser;
 using VantageLite.Diagnostics;
+using VantageLite.Localization;
+using VantageLite.Storage;
 using VantageLite.Theming;
 using VantageLite.UI;
 
@@ -70,6 +73,9 @@ namespace VantageLite
             DiagnosticsInfo.CaptureBaseline();
             Log.Info(DiagnosticsInfo.Collect());
 
+            // 启动提示框在 MainForm 之前出现，先按 settings.json 的语言初始化一次。
+            Loc.Initialize(LoadLanguagePreference());
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
@@ -95,6 +101,20 @@ namespace VantageLite
             {
                 Log.Info("Vantage Lite exiting.");
                 Log.Shutdown();
+            }
+        }
+
+        private static string LoadLanguagePreference()
+        {
+            try
+            {
+                AppSettings settings = JsonFile.Load<AppSettings>(
+                    Path.Combine(AppPaths.DataDirectory, "settings.json"), null);
+                return settings == null ? Loc.Simplified : settings.Language;
+            }
+            catch (Exception)
+            {
+                return Loc.Simplified;
             }
         }
 

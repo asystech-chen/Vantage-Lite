@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using VantageLite.Storage;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -20,7 +21,7 @@ namespace VantageLite.UI
         {
             SelectedSources = new List<BookmarkSources.Source>();
 
-            Text = "导入书签";
+            Text = Loc.T("import.title");
             Icon = AppIcon.Create();
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
@@ -40,8 +41,8 @@ namespace VantageLite.UI
 
             Label caption = new Label();
             caption.Text = hasSources
-                ? "选择要导入的浏览器配置（可多选）："
-                : "未检测到已安装浏览器的书签。";
+                ? Loc.T("import.caption")
+                : Loc.T("import.none");
             caption.SetBounds(16, 14, 488, 20);
             caption.ForeColor = palette.TextSecondary;
 
@@ -83,11 +84,11 @@ namespace VantageLite.UI
             noteLabel.ForeColor = palette.TextSecondary;
             noteLabel.Text = string.IsNullOrWhiteSpace(note)
                 ? (hasSources
-                    ? "支持 Chrome、Edge、Brave、Vivaldi、Opera、Firefox；也可以从 HTML 或 .url 文件导入。"
-                    : "可以使用「从文件…」导入 HTML 或 .url 文件。")
+                    ? Loc.T("import.hint")
+                    : Loc.T("import.hintNoSources"))
                 : note;
 
-            _importButton = CreateButton("导入选中", palette);
+            _importButton = CreateButton(Loc.T("import.confirm"), palette);
             _importButton.SetBounds(196, 348, 104, 30);
             _importButton.Enabled = hasSources;
             _importButton.Click += delegate
@@ -103,7 +104,7 @@ namespace VantageLite.UI
                 Close();
             };
 
-            Button fileButton = CreateButton("从文件…", palette);
+            Button fileButton = CreateButton(Loc.T("import.fromFile"), palette);
             fileButton.SetBounds(308, 348, 96, 30);
             fileButton.Click += delegate
             {
@@ -112,7 +113,7 @@ namespace VantageLite.UI
                 Close();
             };
 
-            Button cancelButton = CreateButton("取消", palette);
+            Button cancelButton = CreateButton(Loc.T("common.cancel"), palette);
             cancelButton.SetBounds(412, 348, 92, 30);
             cancelButton.DialogResult = DialogResult.Cancel;
 

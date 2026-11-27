@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -40,23 +41,23 @@ namespace VantageLite.Storage
                     {
                         if (Duplicates == 0 && Invalid == 0)
                         {
-                            return "没有找到可导入的书签";
+                            return Loc.T("import.noneFound");
                         }
 
-                        return "没有新增书签（重复 " + Duplicates + " 条，无效 " + Invalid + " 条）";
+                        return Loc.T("import.noneAdded", Duplicates, Invalid);
                     }
 
                     StringBuilder text = new StringBuilder();
-                    text.Append("已导入 ").Append(Imported).Append(" 条书签");
+                    text.Append(Loc.T("import.imported", Imported));
 
                     if (Duplicates > 0)
                     {
-                        text.Append("，跳过重复 ").Append(Duplicates).Append(" 条");
+                        text.Append(Loc.T("import.skippedDup", Duplicates));
                     }
 
                     if (Invalid > 0)
                     {
-                        text.Append("，跳过无效 ").Append(Invalid).Append(" 条");
+                        text.Append(Loc.T("import.skippedInvalid", Invalid));
                     }
 
                     return text.ToString();

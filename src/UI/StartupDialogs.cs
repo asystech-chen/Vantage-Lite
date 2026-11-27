@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -16,27 +17,24 @@ namespace VantageLite.UI
         public static bool ShowWebViewMissing(bool runtimeRegistered)
         {
             string text = runtimeRegistered
-                ? "检测到 WebView2 的安装记录，但运行时无法使用。常见原因是卸载不完整或注册信息损坏，安装程序会误报「已安装」。\n\n" +
-                  "请先在「设置 → 应用」中卸载 Microsoft Edge WebView2 Runtime；如果找不到这一项，请修复或重装 Microsoft Edge。然后重新安装 WebView2，安装完成后重新启动 Vantage Lite。"
-                : "Vantage Lite 使用 Microsoft Edge WebView2 内核，当前系统没有检测到它。\n\n" +
-                  "点击「下载安装包」会在默认浏览器中打开 Microsoft 官方 Evergreen 独立安装包（x64）。安装完成后，请重新启动 Vantage Lite。";
+                ? Loc.T("startup.webview.broken") + "\n\n" + Loc.T("startup.webview.brokenFix")
+                : Loc.T("startup.webview.missing") + "\n\n" + Loc.T("startup.webview.missingHint");
 
             return ShowNotice(
-                "需要 WebView2 运行时",
+                Loc.T("startup.webview.title"),
                 text,
-                "下载安装包",
-                "退出");
+                Loc.T("startup.webview.download"),
+                Loc.T("startup.quit"));
         }
 
         /// <summary>便携版说明：返回 true 继续启动，false 表示用户要先搬目录。</summary>
         public static bool ShowPortableNotice()
         {
             return ShowNotice(
-                "便携版使用提示",
-                "Vantage Lite 是便携版。浏览器配置、书签、历史记录和日志都保存在程序所在目录（UserData、data、Logs）。\n\n" +
-                "建议把程序放入一个空目录后再使用，避免这些自动生成的文件与当前目录的其他文件混在一起。移动时请整个目录一起移动，数据会一并带走。",
-                "别啰嗦，立刻启动",
-                "关掉程序，我要搬一下");
+                Loc.T("startup.portable.title"),
+                Loc.T("startup.portable.body") + "\n\n" + Loc.T("startup.portable.hint"),
+                Loc.T("startup.portable.start"),
+                Loc.T("startup.portable.move"));
         }
 
         private static bool ShowNotice(string title, string text, string primaryText, string secondaryText)

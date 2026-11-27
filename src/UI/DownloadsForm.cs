@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using VantageLite.Downloads;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -59,7 +60,7 @@ namespace VantageLite.UI
             _manager = manager;
             _rows = new Dictionary<string, DownloadRow>(StringComparer.Ordinal);
 
-            Text = "下载内容";
+            Text = Loc.T("downloads.title");
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
@@ -88,13 +89,13 @@ namespace VantageLite.UI
             };
 
             _title = new Label();
-            _title.Text = "本次下载";
+            _title.Text = Loc.T("downloads.session");
             _title.AutoSize = true;
             _title.Font = ThemeFonts.UiPx(11F);
             _title.SetBounds(S(14), S(12), S(200), S(22));
 
             _clearButton = new FlatButton();
-            _clearButton.Text = "清空已完成";
+            _clearButton.Text = Loc.T("downloads.clear");
             _clearButton.Width = S(88);
             _clearButton.Height = S(22);
             _clearButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -129,7 +130,7 @@ namespace VantageLite.UI
             _list.Margin = Padding.Empty;
 
             _viewAll = new FlatButton();
-            _viewAll.Text = "查看所有下载";
+            _viewAll.Text = Loc.T("downloads.viewAll");
             _viewAll.Height = S(26);
             _viewAll.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
             _viewAll.FlatStyle = FlatStyle.Flat;
@@ -149,7 +150,7 @@ namespace VantageLite.UI
             _viewAll.SetBounds(S(10), ClientSize.Height - S(34), ClientSize.Width - S(20), S(26));
 
             _empty = new Label();
-            _empty.Text = "本次会话暂无下载";
+            _empty.Text = Loc.T("downloads.empty");
             _empty.AutoSize = false;
             _empty.TextAlign = ContentAlignment.MiddleCenter;
             _empty.SetBounds(S(10), S(120), ClientSize.Width - S(20), S(40));
@@ -469,15 +470,15 @@ namespace VantageLite.UI
             _toolTip = new ToolTip();
             ThemeManager.ApplyToolTip(_toolTip);
 
-            _open = MakeIconButton(IconFont.OpenFile, "打开文件");
-            _folder = MakeIconButton(IconFont.OpenFolder, "打开所在文件夹");
-            _pause = MakeIconButton(IconFont.Pause, "暂停");
-            _cancel = MakeIconButton(IconFont.Cancel, "取消下载");
-            _delete = MakeIconButton(IconFont.Delete, "删除记录");
-            _retry = MakeIconButton(IconFont.Retry, "重试");
-            _copy = MakeIconButton(IconFont.Copy, "复制下载链接");
-            _source = MakeIconButton(IconFont.Link, "打开来源页");
-            _deleteFile = MakeIconButton(IconFont.Cancel, "删除磁盘文件");
+            _open = MakeIconButton(IconFont.OpenFile, Loc.T("downloads.open"));
+            _folder = MakeIconButton(IconFont.OpenFolder, Loc.T("downloads.openFolder"));
+            _pause = MakeIconButton(IconFont.Pause, Loc.T("downloads.pause"));
+            _cancel = MakeIconButton(IconFont.Cancel, Loc.T("downloads.cancel"));
+            _delete = MakeIconButton(IconFont.Delete, Loc.T("downloads.remove"));
+            _retry = MakeIconButton(IconFont.Retry, Loc.T("downloads.retry"));
+            _copy = MakeIconButton(IconFont.Copy, Loc.T("downloads.copyLink"));
+            _source = MakeIconButton(IconFont.Link, Loc.T("downloads.source"));
+            _deleteFile = MakeIconButton(IconFont.Cancel, Loc.T("downloads.deleteFile"));
 
             _open.Click += delegate { _manager.OpenFile(_item); };
             _folder.Click += delegate { _manager.OpenFolder(_item); };
@@ -593,7 +594,7 @@ namespace VantageLite.UI
             _folder.Enabled = completed && hasFile;
             _pause.Visible = active;
             _pause.Glyph = item.Paused ? IconFont.Play : IconFont.Pause;
-            _toolTip.SetToolTip(_pause, item.Paused ? "继续" : "暂停");
+            _toolTip.SetToolTip(_pause, item.Paused ? Loc.T("downloads.resume") : Loc.T("downloads.pause"));
             _cancel.Visible = active;
             _delete.Visible = completed || failed;
             _retry.Visible = failed;
@@ -681,25 +682,25 @@ namespace VantageLite.UI
         {
             if (item.IsCompleted)
             {
-                return "已完成  " + FormatSize(item.TotalBytes > 0 ? item.TotalBytes : item.BytesReceived);
+                return Loc.T("downloads.state.done") + "  " + FormatSize(item.TotalBytes > 0 ? item.TotalBytes : item.BytesReceived);
             }
 
             if (string.Equals(item.State, DownloadItem.StatePaused, StringComparison.Ordinal))
             {
-                return "已暂停  " + FormatProgress(item);
+                return Loc.T("downloads.state.paused") + "  " + FormatProgress(item);
             }
 
             if (string.Equals(item.State, DownloadItem.StateCancelled, StringComparison.Ordinal))
             {
-                return "已取消";
+                return Loc.T("downloads.state.canceled");
             }
 
             if (item.IsFailed)
             {
-                return string.IsNullOrEmpty(item.Error) ? "已中断" : "已中断  " + item.Error;
+                return string.IsNullOrEmpty(item.Error) ? Loc.T("downloads.state.interrupted") : Loc.T("downloads.state.interrupted") + "  " + item.Error;
             }
 
-            return "下载中  " + FormatProgress(item);
+            return Loc.T("downloads.state.downloading") + "  " + FormatProgress(item);
         }
 
         private static string FormatProgress(DownloadItem item)

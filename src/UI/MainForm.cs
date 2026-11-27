@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -285,7 +286,7 @@ namespace VantageLite.UI
                 Log.Error("WebView2 初始化失败", ex);
                 MessageDialog.Show(
                     this,
-                    "浏览器内核初始化失败：\n" + Log.Describe(ex),
+                    Loc.T("msg.engineInitFailed") + "\n" + Log.Describe(ex),
                     "Vantage Lite",
                     MessageBoxButtons.OK);
                 Close();
@@ -382,7 +383,7 @@ namespace VantageLite.UI
             {
                 MessageDialog.Show(
                     this,
-                    "上次未正常退出，已恢复 " + count + " 个标签页。",
+                    Loc.T("msg.sessionRestored", count),
                     "Vantage Lite",
                     MessageBoxButtons.OK);
             }
@@ -621,8 +622,8 @@ namespace VantageLite.UI
             _downloadsForm.DeleteFileRequested += delegate(object sender, DownloadItem item)
             {
                 if (MessageDialog.Show(this,
-                    "删除磁盘文件「" + item.DisplayName + "」？下载记录会保留。",
-                    "删除文件",
+                    Loc.T("dialog.deleteFile", item.DisplayName),
+                    Loc.T("dialog.deleteFile.title"),
                     MessageBoxButtons.YesNo) == DialogResult.Yes)
                 {
                     _downloads.DeleteFile(item);

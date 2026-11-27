@@ -184,7 +184,7 @@ namespace VantageLite.UI
             {
                 Log.Error("Detect bookmark sources failed", ex);
                 scan = new BookmarkSources.ScanResult();
-                scan.Notes.Add("检测已安装浏览器失败：" + ex.Message);
+                scan.Notes.Add(Loc.T("msg.browserDetectFailed", ex.Message));
             }
             finally
             {
@@ -228,7 +228,7 @@ namespace VantageLite.UI
             catch (Exception ex)
             {
                 Log.Error("Import browser bookmarks failed", ex);
-                MessageBox.Show(this, "导入失败：" + ex.Message, "导入书签",
+                MessageBox.Show(this, Loc.T("msg.importFailed", ex.Message), Loc.T("import.title"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -247,7 +247,7 @@ namespace VantageLite.UI
         {
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
-                dialog.Title = "导入书签";
+                dialog.Title = Loc.T("import.title");
                 dialog.Multiselect = true;
                 dialog.CheckFileExists = true;
                 dialog.Filter = "书签文件 (*.html;*.htm;*.url)|*.html;*.htm;*.url|"
@@ -271,7 +271,7 @@ namespace VantageLite.UI
                 catch (Exception ex)
                 {
                     Log.Error("Import bookmarks failed", ex);
-                    MessageBox.Show(this, "导入失败：" + ex.Message, "导入书签",
+                    MessageBox.Show(this, Loc.T("msg.importFailed", ex.Message), Loc.T("import.title"),
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
@@ -530,8 +530,8 @@ namespace VantageLite.UI
                     break;
                 case "deletefile":
                     if (MessageDialog.Show(this,
-                        "删除磁盘文件「" + item.DisplayName + "」？下载记录会保留。",
-                        "删除文件",
+                        Loc.T("dialog.deleteFile", item.DisplayName),
+                        Loc.T("dialog.deleteFile.title"),
                         MessageBoxButtons.YesNo) == DialogResult.Yes)
                     {
                         _downloads.DeleteFile(item);
@@ -576,7 +576,7 @@ namespace VantageLite.UI
 
                 if (!started)
                 {
-                    _downloads.FailRetry(item, "无法启动下载");
+                    _downloads.FailRetry(item, Loc.T("msg.downloadStartFailed"));
                 }
             }
             catch (Exception ex)
@@ -650,7 +650,7 @@ namespace VantageLite.UI
                 BrowserTab page = ActiveTab;
                 if (page != null)
                 {
-                    page.PostWebMessage("已连接");
+                    page.PostWebMessage(Loc.T("status.connected"));
                 }
 
                 return;
@@ -750,7 +750,7 @@ namespace VantageLite.UI
                 _history.Clear();
                 Log.Info("History cleared from about:history");
                 RenderHistoryPage();
-                PostStatus("已清空浏览记录");
+                PostStatus(Loc.T("status.historyCleared"));
                 return;
             }
 
@@ -800,7 +800,7 @@ namespace VantageLite.UI
 
                     if (!changed)
                     {
-                        failure = "网址无效或已存在";
+                        failure = Loc.T("msg.invalidUrl");
                     }
 
                     break;
@@ -831,7 +831,7 @@ namespace VantageLite.UI
                 BrowserTab page = ActiveTab;
                 if (page != null)
                 {
-                    page.PostWebMessage(failure ?? ("操作未完成：" + command.Cmd));
+                    page.PostWebMessage(failure ?? (Loc.T("msg.actionFailed", command.Cmd)));
                 }
 
                 return;
@@ -1049,7 +1049,7 @@ namespace VantageLite.UI
             BrowserTab page = ActiveTab;
             if (page != null)
             {
-                page.PostWebMessage("已保存");
+                page.PostWebMessage(Loc.T("status.saved"));
             }
         }
 
@@ -1060,7 +1060,7 @@ namespace VantageLite.UI
         {
             using (FolderBrowserDialog dialog = new FolderBrowserDialog())
             {
-                dialog.Description = "选择下载文件的保存目录";
+                dialog.Description = Loc.T("dialog.pickDownloadDir");
                 dialog.ShowNewFolderButton = true;
 
                 string current = _settings == null ? string.Empty : _settings.DownloadDirectory;
@@ -1118,7 +1118,7 @@ namespace VantageLite.UI
             _settings.ThemeMode = value;
             JsonFile.Save(Path.Combine(AppPaths.DataDirectory, "settings.json"), _settings);
             VantageLite.Theming.ThemeManager.SetMode(value);
-            PostStatus("主题已切换");
+            PostStatus(Loc.T("status.themeChanged"));
         }
 
         private void ApplySearchEngine(string engine)
@@ -1233,7 +1233,7 @@ namespace VantageLite.UI
 
             if (profile == null)
             {
-                PostStatus("当前没有可用标签，Cookie 未清理");
+                PostStatus(Loc.T("msg.noTabsCookies"));
                 return;
             }
 
@@ -1241,12 +1241,12 @@ namespace VantageLite.UI
             {
                 profile.CookieManager.DeleteAllCookies();
                 Log.Info("All cookies cleared");
-                PostStatus("已清理所有 Cookie");
+                PostStatus(Loc.T("status.cookiesCleared"));
             }
             catch (Exception ex)
             {
                 Log.Error("Clear cookies failed", ex);
-                PostStatus("清理 Cookie 失败");
+                PostStatus(Loc.T("msg.clearCookiesFailed"));
             }
         }
 
@@ -1270,7 +1270,7 @@ namespace VantageLite.UI
                 }
             }
 
-            PostStatus("已清空所有使用痕迹");
+            PostStatus(Loc.T("status.allDataCleared"));
         }
 
         private void PostStatus(string text)
@@ -1301,7 +1301,7 @@ namespace VantageLite.UI
             sb.AppendLine("CLR: " + Environment.Version);
             sb.AppendLine("Process: " + (Environment.Is64BitProcess ? "x64" : "x86"));
             sb.AppendLine("Exe: " + Application.ExecutablePath);
-            sb.AppendLine("WebView2: " + (WebViewEnvironment.RuntimeVersion ?? "未检测到"));
+            sb.AppendLine("WebView2: " + (WebViewEnvironment.RuntimeVersion ?? Loc.T("msg.notDetected")));
 
             string userData = AppPaths.ResolveUserDataDir(_options.UserDataDir);
             string logDir = string.IsNullOrWhiteSpace(_options.LogFile)
@@ -1414,7 +1414,7 @@ namespace VantageLite.UI
         {
             DialogResult result = MessageDialog.Show(
                 this,
-                "清空全部浏览历史？",
+                Loc.T("confirm.clearHistory"),
                 "Vantage Lite",
                 MessageBoxButtons.YesNo);
 

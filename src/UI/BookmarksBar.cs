@@ -9,6 +9,7 @@ using System.Threading;
 using System.Windows.Forms;
 using VantageLite.App;
 using VantageLite.Storage;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -123,7 +124,7 @@ namespace VantageLite.UI
                 }
             };
             _overflowButton.DragDrop += Overflow_DragDrop;
-            _toolTip.SetToolTip(_overflowButton, "显示放不下的书签");
+            _toolTip.SetToolTip(_overflowButton, Loc.T("bm.overflow"));
 
             _dropLine = new Panel();
             _dropLine.Height = 2;
@@ -266,7 +267,7 @@ namespace VantageLite.UI
             if (children.Count == 0)
             {
                 _hintLabel = new Label();
-                _hintLabel.Text = "书签工具栏 · 按 Ctrl+D 添加书签";
+                _hintLabel.Text = Loc.T("bm.emptyHint");
                 _hintLabel.AutoSize = true;
                 _hintLabel.ForeColor = ThemeManager.Current.TextDisabled;
                 _hintLabel.Font = _itemFont;
@@ -341,7 +342,7 @@ namespace VantageLite.UI
             int iconSpace = WindowChrome.Scale(this, 22);
 
             // 宽度上限至少能完整放下「新建文件夹」，高 DPI 下也不会被截成「11…」。
-            int folderReference = TextRenderer.MeasureText("新建文件夹", button.Font).Width +
+            int folderReference = TextRenderer.MeasureText(Loc.T("bm.newFolder"), button.Font).Width +
                 WindowChrome.Scale(this, 24) + iconSpace;
             int maxWidth = Math.Max(WindowChrome.Scale(this, 242), folderReference);
 
@@ -549,7 +550,7 @@ namespace VantageLite.UI
 
             if (children.Count == 0)
             {
-                ToolStripMenuItem empty = new ToolStripMenuItem("（空文件夹）");
+                ToolStripMenuItem empty = new ToolStripMenuItem(Loc.T("bm.emptyFolder"));
                 empty.Enabled = false;
                 menu.Items.Add(empty);
             }
@@ -680,29 +681,29 @@ namespace VantageLite.UI
 
             if (node.IsFolder)
             {
-                menu.Items.Add(MenuItem("新建文件夹…", delegate { NewFolder(node.Id); }));
-                menu.Items.Add(MenuItem("粘贴", delegate { Paste(node.Id); }, _store.ClipboardId != null));
+                menu.Items.Add(MenuItem(Loc.T("bm.newFolderEllipsis"), delegate { NewFolder(node.Id); }));
+                menu.Items.Add(MenuItem(Loc.T("bm.paste"), delegate { Paste(node.Id); }, _store.ClipboardId != null));
             }
             else
             {
-                menu.Items.Add(MenuItem("打开", delegate { RaiseOpen(node.Url); }));
-                menu.Items.Add(MenuItem("编辑网址…", delegate { EditUrl(node); }));
+                menu.Items.Add(MenuItem(Loc.T("bm.open"), delegate { RaiseOpen(node.Url); }));
+                menu.Items.Add(MenuItem(Loc.T("bm.editUrlEllipsis"), delegate { EditUrl(node); }));
             }
 
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(MenuItem("剪切", delegate { Cut(node.Id); }));
-            menu.Items.Add(MenuItem("复制", delegate { CopyItem(node.Id); }));
+            menu.Items.Add(MenuItem(Loc.T("bm.cut"), delegate { Cut(node.Id); }));
+            menu.Items.Add(MenuItem(Loc.T("bm.copy"), delegate { CopyItem(node.Id); }));
             menu.Items.Add(BuildMoveMenu(node));
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(MenuItem("重命名…", delegate { Rename(node); }));
-            menu.Items.Add(MenuItem("删除", delegate { Delete(node); }));
+            menu.Items.Add(MenuItem(Loc.T("bm.renameEllipsis"), delegate { Rename(node); }));
+            menu.Items.Add(MenuItem(Loc.T("bm.delete"), delegate { Delete(node); }));
 
             ShowMenu(button, menu);
         }
 
         private ToolStripMenuItem BuildMoveMenu(BookmarkNode node)
         {
-            ToolStripMenuItem root = new ToolStripMenuItem("移动到文件夹");
+            ToolStripMenuItem root = new ToolStripMenuItem(Loc.T("bm.moveTo"));
             List<BookmarkNode> folders = new List<BookmarkNode>();
             CollectFolders(_store.Root, folders);
 
@@ -751,15 +752,15 @@ namespace VantageLite.UI
         private void ShowBarMenu()
         {
             ContextMenuStrip menu = NewMenu();
-            menu.Items.Add(MenuItem("管理书签", delegate { Raise(ManageRequested); }));
-            menu.Items.Add(MenuItem("新建文件夹…", delegate { NewFolder(BookmarkStore.ToolbarId); }));
-            menu.Items.Add(MenuItem("粘贴", delegate { Paste(BookmarkStore.ToolbarId); }, _store.ClipboardId != null));
+            menu.Items.Add(MenuItem(Loc.T("bm.manage"), delegate { Raise(ManageRequested); }));
+            menu.Items.Add(MenuItem(Loc.T("bm.newFolderEllipsis"), delegate { NewFolder(BookmarkStore.ToolbarId); }));
+            menu.Items.Add(MenuItem(Loc.T("bm.paste"), delegate { Paste(BookmarkStore.ToolbarId); }, _store.ClipboardId != null));
             ShowMenu(this, menu);
         }
 
         private void NewFolder(string parentId)
         {
-            string name = PromptDialog.Ask(this, "新建文件夹", "文件夹名称：", "新建文件夹");
+            string name = PromptDialog.Ask(this, Loc.T("bm.newFolder"), Loc.T("bm.folderName"), Loc.T("bm.newFolder"));
             if (!string.IsNullOrWhiteSpace(name))
             {
                 _store.AddFolder(parentId, name);
@@ -774,7 +775,7 @@ namespace VantageLite.UI
                 return;
             }
 
-            string url = PromptDialog.Ask(this, "编辑网址", "网址：", node.Url);
+            string url = PromptDialog.Ask(this, Loc.T("bm.editUrl"), Loc.T("bm.url"), node.Url);
 
             if (string.IsNullOrWhiteSpace(url))
             {
@@ -783,7 +784,7 @@ namespace VantageLite.UI
 
             if (!_store.UpdateUrl(node.Id, url))
             {
-                MessageDialog.Show(this, "网址无效或已存在。", "编辑网址", MessageBoxButtons.OK);
+                MessageDialog.Show(this, Loc.T("bm.invalidUrl"), Loc.T("bm.editUrl"), MessageBoxButtons.OK);
                 return;
             }
 
@@ -797,7 +798,7 @@ namespace VantageLite.UI
                 return;
             }
 
-            string name = PromptDialog.Ask(this, "重命名", "新名称：", node.Title);
+            string name = PromptDialog.Ask(this, Loc.T("bm.rename"), Loc.T("bm.newName"), node.Title);
             if (!string.IsNullOrWhiteSpace(name))
             {
                 _store.Rename(node.Id, name);
@@ -813,10 +814,10 @@ namespace VantageLite.UI
             }
 
             string message = node.IsFolder
-                ? "删除文件夹「" + node.Title + "」及其中的全部内容？"
-                : "删除书签「" + node.Title + "」？";
+                ? Loc.T("bm.deleteFolder", node.Title)
+                : Loc.T("bm.deleteBookmark", node.Title);
 
-            if (MessageDialog.Show(this, message, "书签工具栏", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageDialog.Show(this, message, Loc.T("bm.barTitle"), MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 _store.Remove(node.Id);
                 NotifyChanged();

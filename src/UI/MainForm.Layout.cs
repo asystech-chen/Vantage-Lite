@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -51,10 +52,10 @@ namespace VantageLite.UI
             _privacyLabel.Padding = new Padding(32, 0, 8, 0);
             _privacyLabel.BackColor = Color.Transparent;
             _privacyLabel.Font = VantageLite.Theming.ThemeFonts.UiPx(9F, FontStyle.Bold);
-            _privacyLabel.Text = "隐私浏览模式 · 不保存历史、Cookie、缓存和下载记录";
+            _privacyLabel.Text = Loc.T("privacy.banner");
 
             _privacyExitButton = new FlatButton();
-            _privacyExitButton.Text = "退出并清除";
+            _privacyExitButton.Text = Loc.T("privacy.exit");
             _privacyExitButton.Dock = DockStyle.Right;
             _privacyExitButton.Width = 100;
             _privacyExitButton.Font = VantageLite.Theming.ThemeFonts.UiPx(8.5F);

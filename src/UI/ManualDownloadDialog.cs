@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -29,7 +30,7 @@ namespace VantageLite.UI
                 form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
-                form.Text = "手动下载 WebView2";
+                form.Text = Loc.T("manual.title");
                 form.StartPosition = FormStartPosition.CenterScreen;
                 form.FormBorderStyle = FormBorderStyle.FixedDialog;
                 form.MinimizeBox = false;
@@ -43,7 +44,7 @@ namespace VantageLite.UI
                 int margin = px(20);
                 int textWidth = width - margin * 2;
 
-                string prompt = "无法打开默认浏览器和 Internet Explorer。请复制下面的地址，在任意浏览器中打开并下载安装：";
+                string prompt = Loc.T("manual.body");
 
                 Size measured = TextRenderer.MeasureText(
                     prompt,
@@ -76,20 +77,20 @@ namespace VantageLite.UI
                 int buttonHeight = Math.Max(px(30), font.Height + px(10));
                 int gap = px(8);
 
-                Button copy = CreateButton("复制链接", palette, font, px);
+                Button copy = CreateButton(Loc.T("manual.copy"), palette, font, px);
                 copy.Click += delegate
                 {
                     try
                     {
                         Clipboard.SetText(url);
-                        copy.Text = "已复制";
+                        copy.Text = Loc.T("manual.copied");
                     }
                     catch
                     {
                     }
                 };
 
-                Button close = CreateButton("关闭", palette, font, px);
+                Button close = CreateButton(Loc.T("common.close"), palette, font, px);
                 close.DialogResult = DialogResult.Cancel;
 
                 int right = width - margin;

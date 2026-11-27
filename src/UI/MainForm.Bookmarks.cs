@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Collections.Generic;
 using System.Text;
 using System.IO;
@@ -1434,24 +1435,24 @@ namespace VantageLite.UI
             menu.Font = VantageLite.Theming.ThemeFonts.UiPx(9.5F);
             VantageLite.Theming.ThemeManager.ApplyMenuTheme(menu);
 
-            menu.Items.Add(AddMenuItem("新建标签页", delegate { CreateNewTab(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.newTab"), delegate { CreateNewTab(); }));
             menu.Items.Add(AddMenuItem(
-                _privacyMode ? "退出隐私浏览模式" : "隐私浏览模式",
+                Loc.T(_privacyMode ? "menu.privacyExit" : "menu.privacy"),
                 delegate { TogglePrivacyMode(); }));
-            menu.Items.Add(AddMenuItem("历史", delegate { OpenInternalPage(HistoryAddress); }));
-            menu.Items.Add(AddMenuItem("下载内容", delegate { ToggleDownloadsPanel(); }));
-            menu.Items.Add(AddMenuItem("书签管理器", delegate { ShowBookmarkManager(); }));
-            menu.Items.Add(AddMenuItem("导入书签…", delegate { ImportBookmarks(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.history"), delegate { OpenInternalPage(HistoryAddress); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.downloads"), delegate { ToggleDownloadsPanel(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.bookmarks"), delegate { ShowBookmarkManager(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.importBookmarks"), delegate { ImportBookmarks(); }));
             menu.Items.Add(AddMenuItem(
-                _bookmarksBar.Visible ? "隐藏书签栏" : "显示书签栏",
+                Loc.T(_bookmarksBar.Visible ? "menu.hideBookmarksBar" : "menu.showBookmarksBar"),
                 delegate { ToggleBookmarksBar(); }));
 
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(AddMenuItem("设置", delegate { OpenInternalPage(PreferencesAddress); }));
-            menu.Items.Add(AddMenuItem("诊断信息", delegate { ShowDiagnostics(); }));
-            menu.Items.Add(AddMenuItem("关于 Vantage Lite", delegate { ShowAboutDialog(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.settings"), delegate { OpenInternalPage(PreferencesAddress); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.diagnostics"), delegate { ShowDiagnostics(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.about"), delegate { ShowAboutDialog(); }));
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(AddMenuItem("退出", delegate { Close(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.quit"), delegate { Close(); }));
 
             menu.Closed += delegate
             {

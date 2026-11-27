@@ -145,6 +145,8 @@ namespace VantageLite.UI
                 _settings.CustomSearchEngines = new List<CustomSearchEngine>();
             }
 
+            VantageLite.Localization.Loc.Initialize(_settings.Language);
+
             // 内容过滤：内核与规则在任何 WebView2 创建之前初始化（默认关闭）。
             VantageLite.Filter.FilterRuntime.Initialize(_settings, AppPaths.DataDirectory);
 

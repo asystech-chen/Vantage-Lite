@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using VantageLite.Filter;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -112,7 +113,7 @@ namespace VantageLite.UI
             y += 1 + S(8);
 
             _listsCaption = CreateLabel(palette.TextSecondary, _smallFont);
-            _listsCaption.Text = "规则列表";
+            _listsCaption.Text = Loc.T("filter.popup.rules");
             _listsCaption.SetBounds(pad, y, innerWidth, sessionHeight);
             y += sessionHeight + S(3);
 
@@ -126,7 +127,7 @@ namespace VantageLite.UI
 
             y += _listsPanel.Height + S(8);
 
-            _manageLink = CreateLink("管理规则…");
+            _manageLink = CreateLink(Loc.T("filter.popup.manage"));
             _manageLink.LinkClicked += delegate
             {
                 Close();
@@ -137,7 +138,7 @@ namespace VantageLite.UI
             };
             _manageLink.SetBounds(pad, y, S(90), sessionHeight);
 
-            _reloadLink = CreateLink("刷新页面");
+            _reloadLink = CreateLink(Loc.T("filter.popup.reload"));
             _reloadLink.LinkClicked += delegate
             {
                 Close();
@@ -216,7 +217,7 @@ namespace VantageLite.UI
             if (count == 0)
             {
                 Label empty = CreateLabel(ThemeManager.Current.TextSecondary, _smallFont);
-                empty.Text = "还没有规则列表";
+                empty.Text = Loc.T("filter.popup.empty");
                 empty.SetBounds(0, S(2), _listsPanel.Width, _smallFont.Height + S(2));
                 _listsPanel.Controls.Add(empty);
                 _listsPanel.Height = _smallFont.Height + S(8);
@@ -282,15 +283,15 @@ namespace VantageLite.UI
 
             if (globalOn)
             {
-                _sessionLabel.Text = "本次会话";
+                _sessionLabel.Text = Loc.T("filter.popup.session");
             }
             else if (forced)
             {
-                _sessionLabel.Text = "全局关闭 · 临时启用";
+                _sessionLabel.Text = Loc.T("filter.popup.forced");
             }
             else
             {
-                _sessionLabel.Text = "全局关闭 · 点开关启用";
+                _sessionLabel.Text = Loc.T("filter.popup.off");
             }
 
             FilterRuntime.FilterStats stats = FilterRuntime.GetStats(_url);
@@ -299,12 +300,12 @@ namespace VantageLite.UI
 
             if (total <= 0)
             {
-                _statsLabel.Text = "本次会话暂无请求";
+                _statsLabel.Text = Loc.T("filter.popup.noRequests");
             }
             else
             {
                 long percent = (long)Math.Round(blocked * 100.0 / total);
-                _statsLabel.Text = "已拦截 " + blocked + " / " + total + " 个请求（" + percent + "%）";
+                _statsLabel.Text = Loc.T("filter.popup.stats", blocked, total, percent);
             }
 
             FilterListCollection current = FilterRuntime.LoadLists();

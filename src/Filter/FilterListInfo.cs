@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 
@@ -59,9 +60,9 @@ namespace VantageLite.Filter
         {
             get
             {
-                if (string.Equals(Kind, KindExample, StringComparison.OrdinalIgnoreCase)) return "示例";
-                if (IsSubscription) return "订阅";
-                return "我的规则";
+                if (string.Equals(Kind, KindExample, StringComparison.OrdinalIgnoreCase)) return Loc.T("filter.kind.example");
+                if (IsSubscription) return Loc.T("filter.kind.subscribe");
+                return Loc.T("filter.kind.manual");
             }
         }
     }

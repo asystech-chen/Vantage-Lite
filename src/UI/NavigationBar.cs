@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -166,8 +167,8 @@ namespace VantageLite.UI
             _filterButton.SetState(active, available);
 
             _toolTip.SetToolTip(_filterButton, !available
-                ? "内容过滤（当前页不可用）"
-                : (active ? "本站内容过滤已开启，点击调整" : "本站内容过滤已暂停，点击调整"));
+                ? Loc.T("filter.tooltip.na")
+                : (active ? Loc.T("filter.tooltip.on") : Loc.T("filter.tooltip.off")));
         }
 
         /// <summary>工具栏过滤按钮的屏幕矩形，供浮层定位。</summary>
@@ -229,7 +230,7 @@ namespace VantageLite.UI
         public void SetBookmarked(bool bookmarked)
         {
             _bookmarkButton.Glyph = bookmarked ? IconFont.StarFilled : IconFont.Star;
-            _toolTip.SetToolTip(_bookmarkButton, bookmarked ? "取消收藏 (Ctrl+D)" : "收藏当前页面 (Ctrl+D)");
+            _toolTip.SetToolTip(_bookmarkButton, Loc.T(bookmarked ? "nav.bookmark.remove" : "nav.bookmark"));
         }
 
         public void SetLoading(bool loading)
@@ -253,14 +254,14 @@ namespace VantageLite.UI
             buttons.Padding = Padding.Empty;
             _buttonsPanel = buttons;
 
-            _backButton = CreateButton(IconFont.Back, "后退 (Alt+←)");
-            _forwardButton = CreateButton(IconFont.Forward, "前进 (Alt+→)");
-            _reloadButton = CreateButton(IconFont.Refresh, "刷新 (F5)");
-            _homeButton = CreateButton(IconFont.Home, "主页");
-            _bookmarkButton = CreateButton(IconFont.Star, "收藏当前页面 (Ctrl+D)");
-            _downloadButton = CreateButton(IconFont.Download, "下载内容");
-            _restoreButton = CreateButton(IconFont.Undo, "重新打开关闭的标签页 (Ctrl+Shift+T)");
-            _menuButton = CreateButton(IconFont.Menu, "菜单");
+            _backButton = CreateButton(IconFont.Back, Loc.T("nav.back"));
+            _forwardButton = CreateButton(IconFont.Forward, Loc.T("nav.forward"));
+            _reloadButton = CreateButton(IconFont.Refresh, Loc.T("nav.reload"));
+            _homeButton = CreateButton(IconFont.Home, Loc.T("nav.home"));
+            _bookmarkButton = CreateButton(IconFont.Star, Loc.T("nav.bookmark"));
+            _downloadButton = CreateButton(IconFont.Download, Loc.T("nav.downloads"));
+            _restoreButton = CreateButton(IconFont.Undo, Loc.T("nav.reopen"));
+            _menuButton = CreateButton(IconFont.Menu, Loc.T("nav.menu"));
 
             _backButton.Click += delegate { Raise(BackRequested); };
             _forwardButton.Click += delegate { Raise(ForwardRequested); };
@@ -304,7 +305,7 @@ namespace VantageLite.UI
             _filterButton.Margin = new Padding(0, 0, 2, 0);
             _filterButton.BackColor = ThemeManager.Current.ChromeBackground;
             _filterButton.Clicked += delegate { Raise(FilterRequested); };
-            _toolTip.SetToolTip(_filterButton, "内容过滤");
+            _toolTip.SetToolTip(_filterButton, Loc.T("filter.tooltip"));
             rightButtons.Controls.Add(_filterButton);
 
             _addressBox = new TextBox();
@@ -358,7 +359,7 @@ namespace VantageLite.UI
             _zoomLabel.Click += delegate { Raise(ZoomResetRequested); };
             _zoomLabel.MouseEnter += delegate { SetZoomHover(_zoomLabel, true); };
             _zoomLabel.MouseLeave += delegate { SetZoomHover(_zoomLabel, false); };
-            _toolTip.SetToolTip(_zoomLabel, "当前页面缩放；点击恢复默认比例");
+            _toolTip.SetToolTip(_zoomLabel, Loc.T("nav.zoom.reset"));
             _addressHost.Controls.Add(_zoomLabel);
 
             _zoomOutButton = new Label();
@@ -371,7 +372,7 @@ namespace VantageLite.UI
             _zoomOutButton.Click += delegate { RaiseZoomStep(-1); };
             _zoomOutButton.MouseEnter += delegate { SetZoomHover(_zoomOutButton, true); };
             _zoomOutButton.MouseLeave += delegate { SetZoomHover(_zoomOutButton, false); };
-            _toolTip.SetToolTip(_zoomOutButton, "缩小");
+            _toolTip.SetToolTip(_zoomOutButton, Loc.T("nav.zoom.out"));
             _addressHost.Controls.Add(_zoomOutButton);
 
             _zoomInButton = new Label();
@@ -384,7 +385,7 @@ namespace VantageLite.UI
             _zoomInButton.Click += delegate { RaiseZoomStep(1); };
             _zoomInButton.MouseEnter += delegate { SetZoomHover(_zoomInButton, true); };
             _zoomInButton.MouseLeave += delegate { SetZoomHover(_zoomInButton, false); };
-            _toolTip.SetToolTip(_zoomInButton, "放大");
+            _toolTip.SetToolTip(_zoomInButton, Loc.T("nav.zoom.in"));
             _addressHost.Controls.Add(_zoomInButton);
 
             _zoomLabel.BringToFront();
@@ -665,14 +666,14 @@ namespace VantageLite.UI
             {
                 _securityIcon.Text = IconFont.Lock;
                 _securityIcon.ForeColor = ThemeManager.Current.TextSecondary;
-                _toolTip.SetToolTip(_securityIcon, "连接已加密（HTTPS）");
+                _toolTip.SetToolTip(_securityIcon, Loc.T("nav.security.https"));
                 _securityIcon.Visible = true;
             }
             else if (string.Equals(scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
             {
                 _securityIcon.Text = IconFont.Unlock;
                 _securityIcon.ForeColor = ThemeManager.Current.Warning;
-                _toolTip.SetToolTip(_securityIcon, "此页面未加密（HTTP），信息可能被窃听或篡改");
+                _toolTip.SetToolTip(_securityIcon, Loc.T("nav.security.http"));
                 _securityIcon.Visible = true;
             }
             else

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using VantageLite.App;
 using VantageLite.Filter;
+using VantageLite.Localization;
 using VantageLite.Theming;
 using VantageLite.UI;
 
@@ -33,7 +34,7 @@ namespace VantageLite.Filter
             _store = new FilterListStore(AppPaths.DataDirectory);
             _collection = _store.Load();
 
-            Text = "内容过滤";
+            Text = Loc.T("filter.title");
             Icon = AppIcon.Create();
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
@@ -51,7 +52,7 @@ namespace VantageLite.Filter
             ForeColor = palette.TextPrimary;
 
             Label caption = new Label();
-            caption.Text = "勾选后在设置页开启「启用内容过滤」；程序不内置规则，示例仅演示语法。";
+            caption.Text = Loc.T("filter.caption");
             caption.SetBounds(16, 12, 688, 20);
             caption.ForeColor = palette.TextSecondary;
 
@@ -66,38 +67,38 @@ namespace VantageLite.Filter
             _list.BorderStyle = BorderStyle.FixedSingle;
             _list.BackColor = palette.AddressBackground;
             _list.ForeColor = palette.TextPrimary;
-            _list.Columns.Add("启用", 56, HorizontalAlignment.Left);
-            _list.Columns.Add("名称", 300, HorizontalAlignment.Left);
-            _list.Columns.Add("类型", 70, HorizontalAlignment.Left);
-            _list.Columns.Add("规则数", 70, HorizontalAlignment.Right);
-            _list.Columns.Add("更新时间", 150, HorizontalAlignment.Left);
+            _list.Columns.Add(Loc.T("filter.column.enabled"), 56, HorizontalAlignment.Left);
+            _list.Columns.Add(Loc.T("filter.column.name"), 300, HorizontalAlignment.Left);
+            _list.Columns.Add(Loc.T("filter.column.kind"), 70, HorizontalAlignment.Left);
+            _list.Columns.Add(Loc.T("filter.column.rules"), 70, HorizontalAlignment.Right);
+            _list.Columns.Add(Loc.T("filter.column.updated"), 150, HorizontalAlignment.Left);
             _list.ItemChecked += List_ItemChecked;
             _list.SelectedIndexChanged += delegate { UpdateButtons(); };
 
             _status = new Label();
             _status.SetBounds(16, 386, 688, 20);
             _status.ForeColor = palette.TextSecondary;
-            _status.Text = FilterRuntime.IsReady ? "规则已生效" : "规则尚未编译";
+            _status.Text = FilterRuntime.IsReady ? Loc.T("filter.status.ready") : Loc.T("filter.status.pending");
 
-            Button addSubscription = CreateButton("添加订阅…", 16, 412, 108);
+            Button addSubscription = CreateButton(Loc.T("filter.button.addSubscription"), 16, 412, 108);
             addSubscription.Click += AddSubscription_Click;
 
-            Button import = CreateButton("导入文件…", 132, 412, 100);
+            Button import = CreateButton(Loc.T("filter.button.import"), 132, 412, 100);
             import.Click += Import_Click;
 
-            Button manual = CreateButton("新建手写规则", 240, 412, 112);
+            Button manual = CreateButton(Loc.T("filter.button.manual"), 240, 412, 112);
             manual.Click += Manual_Click;
 
-            _editButton = CreateButton("编辑规则…", 360, 412, 96);
+            _editButton = CreateButton(Loc.T("filter.button.edit"), 360, 412, 96);
             _editButton.Click += Edit_Click;
 
-            _updateButton = CreateButton("立即更新", 464, 412, 88);
+            _updateButton = CreateButton(Loc.T("filter.button.update"), 464, 412, 88);
             _updateButton.Click += Update_Click;
 
-            _deleteButton = CreateButton("删除", 560, 412, 68);
+            _deleteButton = CreateButton(Loc.T("filter.button.delete"), 560, 412, 68);
             _deleteButton.Click += Delete_Click;
 
-            Button close = CreateButton("关闭", 636, 412, 68);
+            Button close = CreateButton(Loc.T("filter.button.close"), 636, 412, 68);
             close.Click += delegate { Close(); };
 
             Controls.Add(caption);
@@ -192,15 +193,15 @@ namespace VantageLite.Filter
             }
 
             info.Enabled = e.Item.Checked;
-            Persist("已" + (info.Enabled ? "启用" : "停用") + "「" + info.Name + "」");
+            Persist(Loc.T(info.Enabled ? "filter.status.enabled" : "filter.status.disabled", info.Name));
         }
 
         private void AddSubscription_Click(object sender, EventArgs e)
         {
             using (FilterInputForm dialog = new FilterInputForm(
-                "添加订阅",
-                "名称（可留空）",
-                "规则地址（http/https）",
+                Loc.T("filter.dialog.addSubscription"),
+                Loc.T("filter.dialog.nameOptional"),
+                Loc.T("filter.dialog.url"),
                 string.Empty,
                 "https://"))
             {
@@ -225,7 +226,7 @@ namespace VantageLite.Filter
 
         private async void FetchAndAdd(string name, string url)
         {
-            SetBusy(true, "正在下载规则…");
+            SetBusy(true, Loc.T("filter.status.downloading"));
 
             FetchOutcome outcome = await Task.Run(delegate
             {
@@ -236,8 +237,8 @@ namespace VantageLite.Filter
 
             if (outcome.Text == null)
             {
-                SetBusy(false, "下载失败");
-                MessageDialog.Show(this, "下载失败：" + (outcome.Error ?? "未知错误"), "添加订阅", MessageBoxButtons.OK);
+                SetBusy(false, Loc.T("filter.status.downloadFailed"));
+                MessageDialog.Show(this, Loc.T("filter.status.downloadFailed") + "：" + (outcome.Error ?? Loc.T("filter.error.unknown")), Loc.T("filter.dialog.addSubscription"), MessageBoxButtons.OK);
                 return;
             }
 
@@ -246,22 +247,22 @@ namespace VantageLite.Filter
             FilterListInfo info = _store.CreateSubscription(name, url);
             if (!_store.WriteRules(info, text))
             {
-                SetBusy(false, "保存失败");
+                SetBusy(false, Loc.T("filter.error.saveFailed"));
                 return;
             }
 
             info.Updated = DateTime.UtcNow.ToString("o");
             info.Error = null;
             _collection.Lists.Add(info);
-            Persist("已添加订阅「" + info.Name + "」");
-            SetBusy(false, "已添加 " + info.RuleCount + " 条规则");
+            Persist(Loc.T("filter.status.saved", info.Name));
+            SetBusy(false, Loc.T("filter.status.added", info.RuleCount));
         }
 
         private void Import_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
-                dialog.Title = "导入规则文件";
+                dialog.Title = Loc.T("filter.dialog.import");
                 dialog.Filter = "规则文件 (*.txt;*.hosts;*.list)|*.txt;*.hosts;*.list|所有文件 (*.*)|*.*";
                 dialog.Multiselect = false;
 
@@ -277,7 +278,7 @@ namespace VantageLite.Filter
                 }
                 catch (Exception ex)
                 {
-                    MessageDialog.Show(this, "读取文件失败：" + ex.Message, "导入规则", MessageBoxButtons.OK);
+                    MessageDialog.Show(this, Loc.T("filter.error.readFailed", ex.Message), Loc.T("filter.dialog.importTitle"), MessageBoxButtons.OK);
                     return;
                 }
 
@@ -295,13 +296,13 @@ namespace VantageLite.Filter
 
                 info.Updated = DateTime.UtcNow.ToString("o");
                 _collection.Lists.Add(info);
-                Persist("已导入「" + info.Name + "」");
+                Persist(Loc.T("filter.status.imported", info.Name));
             }
         }
 
         private void Manual_Click(object sender, EventArgs e)
         {
-            using (FilterRuleEditorForm dialog = new FilterRuleEditorForm("新建手写规则", string.Empty, string.Empty))
+            using (FilterRuleEditorForm dialog = new FilterRuleEditorForm(Loc.T("filter.dialog.manual"), string.Empty, string.Empty))
             {
                 if (dialog.ShowDialog(this) != DialogResult.OK)
                 {
@@ -316,7 +317,7 @@ namespace VantageLite.Filter
 
                 info.Updated = DateTime.UtcNow.ToString("o");
                 _collection.Lists.Add(info);
-                Persist("已保存「" + info.Name + "」");
+                Persist(Loc.T("filter.status.saved", info.Name));
             }
         }
 
@@ -329,7 +330,7 @@ namespace VantageLite.Filter
             }
 
             using (FilterRuleEditorForm dialog = new FilterRuleEditorForm(
-                "编辑规则",
+                Loc.T("filter.dialog.edit"),
                 info.Name,
                 _store.ReadRules(info)))
             {
@@ -345,7 +346,7 @@ namespace VantageLite.Filter
                 }
 
                 info.Updated = DateTime.UtcNow.ToString("o");
-                Persist("已更新「" + info.Name + "」");
+                Persist(Loc.T("filter.status.updated", info.Name));
             }
         }
 
@@ -357,7 +358,7 @@ namespace VantageLite.Filter
                 return;
             }
 
-            SetBusy(true, "正在更新「" + info.Name + "」…");
+            SetBusy(true, Loc.T("filter.status.updating", info.Name));
             string url = info.Url;
 
             FetchOutcome outcome = await Task.Run(delegate
@@ -369,8 +370,8 @@ namespace VantageLite.Filter
 
             if (outcome.Text == null)
             {
-                SetBusy(false, "更新失败");
-                MessageDialog.Show(this, "更新失败，已保留原规则。", "更新订阅", MessageBoxButtons.OK);
+                SetBusy(false, Loc.T("filter.status.updateFailed"));
+                MessageDialog.Show(this, Loc.T("filter.status.updateFailed"), Loc.T("filter.dialog.update"), MessageBoxButtons.OK);
                 return;
             }
 
@@ -378,14 +379,14 @@ namespace VantageLite.Filter
 
             if (!_store.WriteRules(info, text))
             {
-                SetBusy(false, "保存失败");
+                SetBusy(false, Loc.T("filter.error.saveFailed"));
                 return;
             }
 
             info.Updated = DateTime.UtcNow.ToString("o");
             info.Error = null;
-            Persist("已更新「" + info.Name + "」");
-            SetBusy(false, "已更新 " + info.RuleCount + " 条规则");
+            Persist(Loc.T("filter.status.updated", info.Name));
+            SetBusy(false, Loc.T("filter.status.updatedRules", info.RuleCount));
         }
 
         private void Delete_Click(object sender, EventArgs e)
@@ -398,8 +399,8 @@ namespace VantageLite.Filter
 
             if (MessageDialog.Show(
                     this,
-                    "删除「" + info.Name + "」及其本地规则文件？",
-                    "删除列表",
+                    Loc.T("filter.delete.confirm", info.Name),
+                    Loc.T("filter.delete.title"),
                     MessageBoxButtons.OKCancel) != DialogResult.OK)
             {
                 return;
@@ -407,7 +408,7 @@ namespace VantageLite.Filter
 
             _store.Delete(info);
             _collection.Lists.Remove(info);
-            Persist("已删除「" + info.Name + "」");
+            Persist(Loc.T("filter.status.deleted", info.Name));
         }
 
         private void Persist(string status)

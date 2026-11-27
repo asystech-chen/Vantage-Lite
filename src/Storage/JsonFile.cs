@@ -106,6 +106,9 @@ namespace VantageLite.Storage
         [DataMember(Name = "contentFilter", Order = 22)]
         public bool EnableContentFilter { get; set; }
 
+        [DataMember(Name = "language", Order = 23)]
+        public string Language { get; set; }
+
         [OnDeserializing]
         private void OnDeserializing(StreamingContext context)
         {
@@ -128,6 +131,7 @@ namespace VantageLite.Storage
             DefaultZoomPercent = DefaultZoomPercentValue;
             ShowZoomControls = false;
             EnableContentFilter = false;
+            Language = "zh-Hans";
             // HomeMode 故意不填：旧配置由 MainForm 按 HomeUrl 推断。
         }
 

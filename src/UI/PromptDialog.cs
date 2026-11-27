@@ -6,6 +6,7 @@ using System.IO;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using VantageLite.Diagnostics;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -184,7 +185,7 @@ namespace VantageLite.UI
                 box.ForeColor = palette.TextPrimary;
 
                 Button ok = new FlatButton();
-                ok.Text = "确定";
+                ok.Text = Loc.T("common.ok");
                 ok.DialogResult = DialogResult.OK;
                 ok.Left = 208;
                 ok.Top = 82;
@@ -192,7 +193,7 @@ namespace VantageLite.UI
                 ApplyButtonTheme(ok, palette);
 
                 Button cancel = new FlatButton();
-                cancel.Text = "取消";
+                cancel.Text = Loc.T("common.cancel");
                 cancel.DialogResult = DialogResult.Cancel;
                 cancel.Left = 290;
                 cancel.Top = 82;
@@ -243,7 +244,7 @@ namespace VantageLite.UI
                 form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
-                form.Text = "Vantage Lite 诊断信息";
+                form.Text = Loc.T("dlg.diagnostics");
                 form.AutoScaleMode = AutoScaleMode.Dpi;
                 form.AutoScaleDimensions = new SizeF(96F, 96F);
                 form.StartPosition = FormStartPosition.CenterParent;
@@ -272,7 +273,7 @@ namespace VantageLite.UI
                 box.Font = new Font("Consolas", 9F);
                 box.Text = text ?? string.Empty;
 
-                Button copy = CreateButton("复制全部", palette);
+                Button copy = CreateButton(Loc.T("dlg.copyAll"), palette);
                 copy.Click += delegate
                 {
                     try
@@ -284,13 +285,13 @@ namespace VantageLite.UI
                     }
                 };
 
-                Button openData = CreateButton("打开数据目录", palette);
+                Button openData = CreateButton(Loc.T("dlg.openData"), palette);
                 openData.Click += delegate { OpenDirectory(dataDirectory); };
 
-                Button openLogs = CreateButton("打开日志目录", palette);
+                Button openLogs = CreateButton(Loc.T("dlg.openLogs"), palette);
                 openLogs.Click += delegate { OpenDirectory(logDirectory); };
 
-                Button close = CreateButton("关闭", palette);
+                Button close = CreateButton(Loc.T("common.close"), palette);
                 close.Click += delegate { form.Close(); };
 
                 int right = bottom.Width;
@@ -409,10 +410,10 @@ namespace VantageLite.UI
                 label.ForeColor = palette.TextPrimary;
                 form.Controls.Add(label);
 
-                Button ok = CreateButton("确定", DialogResult.OK, palette);
-                Button cancel = CreateButton("取消", DialogResult.Cancel, palette);
-                Button yes = CreateButton("是", DialogResult.Yes, palette);
-                Button no = CreateButton("否", DialogResult.No, palette);
+                Button ok = CreateButton(Loc.T("common.ok"), DialogResult.OK, palette);
+                Button cancel = CreateButton(Loc.T("common.cancel"), DialogResult.Cancel, palette);
+                Button yes = CreateButton(Loc.T("common.yes"), DialogResult.Yes, palette);
+                Button no = CreateButton(Loc.T("common.no"), DialogResult.No, palette);
 
                 Button primary = ok;
                 Button secondary = null;
@@ -514,7 +515,7 @@ namespace VantageLite.UI
                 form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
-                form.Text = "关于 Vantage Lite";
+                form.Text = Loc.T("about.title");
                 form.StartPosition = FormStartPosition.CenterParent;
                 form.FormBorderStyle = FormBorderStyle.FixedDialog;
                 form.ClientSize = new Size(px(470), px(350));
@@ -537,13 +538,13 @@ namespace VantageLite.UI
 
                 Label versionLabel = new Label();
                 versionLabel.AutoSize = true;
-                versionLabel.Text = "版本 " + (string.IsNullOrWhiteSpace(version) ? "unknown" : version);
+                versionLabel.Text = Loc.T("about.version", string.IsNullOrWhiteSpace(version) ? "unknown" : version);
                 versionLabel.ForeColor = palette.TextSecondary;
 
                 Label description = new Label();
                 description.AutoSize = true;
                 description.MaximumSize = new Size(px(414), 0);
-                description.Text = "轻量、可控的 Windows 浏览器\n基于 WebView2，本地数据，无账号、无遥测。";
+                description.Text = Loc.T("about.tagline");
                 description.ForeColor = palette.TextPrimary;
 
                 LinkLabel repo = new LinkLabel();
@@ -583,14 +584,14 @@ namespace VantageLite.UI
                 copyright.Text = "2026© ASYS Technology";
                 copyright.ForeColor = palette.TextSecondary;
 
-                Button diagnostics = CreateButton("诊断信息", palette);
+                Button diagnostics = CreateButton(Loc.T("about.diagnostics"), palette);
                 diagnostics.Click += delegate
                 {
                     diagnosticsRequested = true;
                     form.Close();
                 };
 
-                Button ok = CreateButton("确定", palette);
+                Button ok = CreateButton(Loc.T("common.ok"), palette);
                 ok.Click += delegate { form.Close(); };
 
                 form.Controls.Add(icon);

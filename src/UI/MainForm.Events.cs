@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -251,7 +252,7 @@ namespace VantageLite.UI
             }
             else
             {
-                menu.Items.Add(AddMenuItem("新建标签页", delegate { CreateNewTab(); }));
+                menu.Items.Add(AddMenuItem(Loc.T("menu.newTab"), delegate { CreateNewTab(); }));
                 menu.Items.Add(CreateReopenMenuItem());
             }
 
@@ -275,33 +276,33 @@ namespace VantageLite.UI
             if (_settings != null && _settings.PinnedTabs)
             {
                 menu.Items.Add(AddMenuItem(
-                    tab.IsPinned ? "取消固定标签页" : "固定标签页",
+                    Loc.T(tab.IsPinned ? "tab.unpin" : "tab.pin"),
                     delegate { _tabManager.SetPinned(tabId, !tab.IsPinned); }));
             }
 
             menu.Items.Add(AddMenuItem(
-                tab.IsMuted ? "取消静音" : "静音标签页",
+                Loc.T(tab.IsMuted ? "tab.unmute" : "tab.mute"),
                 delegate { tab.ToggleMute(); }));
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(AddMenuItem("复制标签页", delegate { DuplicateTab(tabId); }));
+            menu.Items.Add(AddMenuItem(Loc.T("tab.copy"), delegate { DuplicateTab(tabId); }));
 
-            ToolStripMenuItem closeOthers = AddMenuItem("关闭其他标签页", delegate { CloseOtherTabs(tabId); });
+            ToolStripMenuItem closeOthers = AddMenuItem(Loc.T("tab.closeOthers"), delegate { CloseOtherTabs(tabId); });
             closeOthers.Enabled = count > 1;
             menu.Items.Add(closeOthers);
 
-            ToolStripMenuItem closeRight = AddMenuItem("关闭右侧标签页", delegate { CloseTabsToRight(tabId); });
+            ToolStripMenuItem closeRight = AddMenuItem(Loc.T("tab.closeRight"), delegate { CloseTabsToRight(tabId); });
             closeRight.Enabled = index >= 0 && index < count - 1;
             menu.Items.Add(closeRight);
 
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(CreateReopenMenuItem());
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(AddMenuItem("关闭标签页", delegate { CloseTabById(tabId); }));
+            menu.Items.Add(AddMenuItem(Loc.T("tab.close"), delegate { CloseTabById(tabId); }));
         }
 
         private ToolStripMenuItem CreateReopenMenuItem()
         {
-            ToolStripMenuItem item = AddMenuItem("重新打开关闭的标签页", delegate { ReopenClosedTab(); });
+            ToolStripMenuItem item = AddMenuItem(Loc.T("tab.reopen"), delegate { ReopenClosedTab(); });
             item.Enabled = _closedTabs.Count > 0;
             return item;
         }
@@ -636,7 +637,7 @@ namespace VantageLite.UI
 
             MessageDialog.Show(
                 this,
-                "浏览器渲染进程异常退出：\n" + kind,
+                Loc.T("tab.crash") + "\n" + kind,
                 "Vantage Lite",
                 MessageBoxButtons.OK);
         }

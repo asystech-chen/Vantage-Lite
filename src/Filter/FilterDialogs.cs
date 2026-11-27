@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using VantageLite.Localization;
 using VantageLite.Theming;
 using VantageLite.UI;
 
@@ -62,13 +63,13 @@ namespace VantageLite.Filter
             _second.BorderStyle = BorderStyle.FixedSingle;
 
             Button ok = new Button();
-            ok.Text = "确定";
+            ok.Text = Loc.T("common.ok");
             ok.SetBounds(372, 132, 80, 30);
             ok.FlatStyle = FlatStyle.System;
             ok.DialogResult = DialogResult.OK;
 
             Button cancel = new Button();
-            cancel.Text = "取消";
+            cancel.Text = Loc.T("common.cancel");
             cancel.SetBounds(464, 132, 80, 30);
             cancel.FlatStyle = FlatStyle.System;
             cancel.DialogResult = DialogResult.Cancel;
@@ -123,19 +124,19 @@ namespace VantageLite.Filter
             ForeColor = palette.TextPrimary;
 
             Label nameCaption = new Label();
-            nameCaption.Text = "列表名称";
+            nameCaption.Text = Loc.T("filter.dialog.listName");
             nameCaption.SetBounds(16, 14, 688, 18);
             nameCaption.ForeColor = palette.TextSecondary;
 
             _name = new TextBox();
             _name.SetBounds(16, 34, 688, 26);
-            _name.Text = string.IsNullOrWhiteSpace(name) ? "我的规则" : name;
+            _name.Text = string.IsNullOrWhiteSpace(name) ? Loc.T("filter.defaultName") : name;
             _name.BackColor = palette.AddressBackground;
             _name.ForeColor = palette.TextPrimary;
             _name.BorderStyle = BorderStyle.FixedSingle;
 
             Label rulesCaption = new Label();
-            rulesCaption.Text = "规则（ABP / uBO 语法；! 开头为注释）";
+            rulesCaption.Text = Loc.T("filter.dialog.rules");
             rulesCaption.SetBounds(16, 70, 688, 18);
             rulesCaption.ForeColor = palette.TextSecondary;
 
@@ -145,14 +146,14 @@ namespace VantageLite.Filter
             _rules.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
 
             Button ok = new Button();
-            ok.Text = "保存";
+            ok.Text = Loc.T("common.save");
             ok.SetBounds(532, 478, 80, 30);
             ok.FlatStyle = FlatStyle.System;
             ok.DialogResult = DialogResult.OK;
             ok.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
 
             Button cancel = new Button();
-            cancel.Text = "取消";
+            cancel.Text = Loc.T("common.cancel");
             cancel.SetBounds(624, 478, 80, 30);
             cancel.FlatStyle = FlatStyle.System;
             cancel.DialogResult = DialogResult.Cancel;
@@ -174,7 +175,7 @@ namespace VantageLite.Filter
             get
             {
                 string value = _name.Text.Trim();
-                return value.Length == 0 ? "我的规则" : value;
+                return value.Length == 0 ? Loc.T("filter.defaultName") : value;
             }
         }
 

@@ -92,6 +92,12 @@
                     Destination="$(IntermediateOutputPath)packed\webview2-winforms.deflate" />
     <VantageDeflate Source="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll"
                     Destination="$(IntermediateOutputPath)packed\webview2-loader.deflate" />
+    <VantageDeflate Source="Resources\loc\zh-Hans.json"
+                    Destination="$(IntermediateOutputPath)packed\loc-zh-Hans.deflate" />
+    <VantageDeflate Source="Resources\loc\zh-Hant.json"
+                    Destination="$(IntermediateOutputPath)packed\loc-zh-Hant.deflate" />
+    <VantageDeflate Source="Resources\loc\en.json"
+                    Destination="$(IntermediateOutputPath)packed\loc-en.deflate" />
 
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)packed\webview2-core.deflate"
@@ -100,6 +106,12 @@
                         LogicalName="VantageLite.Embedded.Microsoft.Web.WebView2.WinForms.dll" />
       <EmbeddedResource Include="$(IntermediateOutputPath)packed\webview2-loader.deflate"
                         LogicalName="VantageLite.Embedded.WebView2Loader.dll" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)packed\loc-zh-Hans.deflate"
+                        LogicalName="VantageLite.Loc.zh-Hans.json" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)packed\loc-zh-Hant.deflate"
+                        LogicalName="VantageLite.Loc.zh-Hant.json" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)packed\loc-en.deflate"
+                        LogicalName="VantageLite.Loc.en.json" />
     </ItemGroup>
   </Target>
 

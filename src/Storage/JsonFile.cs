@@ -131,7 +131,7 @@ namespace VantageLite.Storage
             DefaultZoomPercent = DefaultZoomPercentValue;
             ShowZoomControls = false;
             EnableContentFilter = false;
-            Language = "zh-Hans";
+            Language = "auto";
             // HomeMode 故意不填：旧配置由 MainForm 按 HomeUrl 推断。
         }
 
@@ -159,7 +159,8 @@ namespace VantageLite.Storage
                 TabMiddleClickClose = true,
                 PinnedTabs = true,
                 DefaultZoomPercent = DefaultZoomPercentValue,
-                ShowZoomControls = false
+                ShowZoomControls = false,
+                Language = "auto"
             };
         }
     }

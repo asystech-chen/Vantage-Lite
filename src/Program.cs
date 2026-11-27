@@ -110,11 +110,11 @@ namespace VantageLite
             {
                 AppSettings settings = JsonFile.Load<AppSettings>(
                     Path.Combine(AppPaths.DataDirectory, "settings.json"), null);
-                return settings == null ? Loc.Simplified : settings.Language;
+                return settings == null ? Loc.Auto : settings.Language;
             }
             catch (Exception)
             {
-                return Loc.Simplified;
+                return Loc.Auto;
             }
         }
 

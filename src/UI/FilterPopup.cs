@@ -119,7 +119,7 @@ namespace VantageLite.UI
 
             _listsPanel = new Panel();
             _listsPanel.SetBounds(pad, y, innerWidth, S(FilterListRow.RowHeight));
-            _listsPanel.AutoScroll = true;
+            _listsPanel.AutoScroll = false;
             _listsPanel.BackColor = palette.WindowBackground;
             _listsPanel.ClientSizeChanged += delegate { LayoutRows(); };
 
@@ -136,7 +136,8 @@ namespace VantageLite.UI
                     _manage();
                 }
             };
-            _manageLink.SetBounds(pad, y, S(90), sessionHeight);
+            int footerHeight = sessionHeight + S(4);
+            _manageLink.SetBounds(pad, y, S(90), footerHeight);
 
             _reloadLink = CreateLink(Loc.T("filter.popup.reload"));
             _reloadLink.LinkClicked += delegate
@@ -147,9 +148,9 @@ namespace VantageLite.UI
                     _reload();
                 }
             };
-            _reloadLink.SetBounds(S(BaseWidth) - pad - S(64), y, S(64), sessionHeight);
+            _reloadLink.SetBounds(S(BaseWidth) - pad - S(64), y, S(64), footerHeight);
 
-            y += sessionHeight + S(10);
+            y += footerHeight + S(10);
 
             Controls.Add(_siteLabel);
             Controls.Add(_sessionLabel);
@@ -250,7 +251,8 @@ namespace VantageLite.UI
             }
 
             int visible = Math.Min(Math.Max(_rows.Count, 1), MaxVisibleRows);
-            _listsPanel.Height = rowHeight * visible;
+            _listsPanel.AutoScroll = _rows.Count > MaxVisibleRows;
+            _listsPanel.Height = rowHeight * visible + S(2);
             LayoutRows();
         }
 

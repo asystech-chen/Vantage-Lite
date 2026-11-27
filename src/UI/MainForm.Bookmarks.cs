@@ -924,6 +924,14 @@ namespace VantageLite.UI
                 zoomModeChanged = true;
             }
 
+            if (!string.IsNullOrWhiteSpace(command.Language) &&
+                !string.Equals(command.Language, _settings.Language, StringComparison.OrdinalIgnoreCase))
+            {
+                _settings.Language = command.Language.Trim();
+                VantageLite.Localization.Loc.Initialize(_settings.Language);
+                PostStatus(VantageLite.Localization.Loc.T("settings.language.restart"));
+            }
+
             if (command.ContentFilter.HasValue && command.ContentFilter.Value != _settings.EnableContentFilter)
             {
                 _settings.EnableContentFilter = command.ContentFilter.Value;

@@ -96,5 +96,8 @@ namespace VantageLite.Storage
 
         [DataMember(Name = "contentFilter", Order = 29, EmitDefaultValue = false)]
         public bool? ContentFilter { get; set; }
+
+        [DataMember(Name = "language", Order = 30, EmitDefaultValue = false)]
+        public string Language { get; set; }
     }
 }

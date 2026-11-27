@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -117,7 +118,7 @@ namespace VantageLite.UI
             _newTabButton.TabStop = false;
             _newTabButton.Cursor = Cursors.Default;
             _newTabButton.Click += delegate { Raise(NewTabRequested); };
-            _toolTip.SetToolTip(_newTabButton, "新建标签页 (Ctrl+T)");
+            _toolTip.SetToolTip(_newTabButton, Loc.T("tab.newTabTooltip"));
             // 按钮直接挂在视口上：未溢出时跟随最后一个标签，溢出时固定在最右侧。
             _viewport.Controls.Add(_newTabButton);
             // Controls.Add 追加到集合末尾（Z 序在后面），必须提到最前，否则会被滚动面板盖住。

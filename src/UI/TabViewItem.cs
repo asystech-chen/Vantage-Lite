@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -539,7 +540,7 @@ namespace VantageLite.UI
 
             if (_tab == null)
             {
-                _titleText = "新标签页";
+                _titleText = Loc.T("tab.untitled");
                 _titleColor = palette.TextSecondary;
                 _closeButton.ForeColor = palette.TextSecondary;
             }

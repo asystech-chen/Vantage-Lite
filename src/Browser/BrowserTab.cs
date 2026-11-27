@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using VantageLite.Diagnostics;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.Browser
@@ -290,7 +291,7 @@ namespace VantageLite.Browser
 
                 if (string.IsNullOrEmpty(_url) || _url == "about:blank")
                 {
-                    return "新标签页";
+                    return Loc.T("tab.untitled");
                 }
 
                 return _url;

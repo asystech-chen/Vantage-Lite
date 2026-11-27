@@ -1,4 +1,5 @@
 using System.Windows.Forms;
+using VantageLite.Localization;
 using VantageLite.Browser;
 
 namespace VantageLite.UI
@@ -43,7 +44,7 @@ namespace VantageLite.UI
         private void UpdateWindowTitle()
         {
             BrowserTab tab = ActiveTab;
-            string suffix = _privacyMode ? "隐私浏览模式 - Vantage Lite" : "Vantage Lite";
+            string suffix = _privacyMode ? Loc.T("window.privateTitle") : "Vantage Lite";
 
             Text = tab == null
                 ? suffix

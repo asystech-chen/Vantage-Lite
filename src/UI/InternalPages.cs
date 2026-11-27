@@ -26,21 +26,21 @@ namespace VantageLite.UI
             int total = items == null ? 0 : items.Count;
 
             body.Append("<div class=\"filters\">");
-            AppendHistoryFilter(body, "today", "今天");
-            AppendHistoryFilter(body, "d7", "最近 7 天");
-            AppendHistoryFilter(body, "d30", "最近 30 天");
-            AppendHistoryFilter(body, "d180", "最近半年");
-            AppendHistoryFilter(body, "d365", "最近一年");
-            AppendHistoryFilter(body, "all", "全部");
-            body.Append("<input id=\"histQuery\" class=\"search\" type=\"text\" placeholder=\"搜索历史\" oninput=\"applyFilter()\">");
+            AppendHistoryFilter(body, "today", "{{history.today}}");
+            AppendHistoryFilter(body, "d7", "{{history.week}}");
+            AppendHistoryFilter(body, "d30", "{{history.month}}");
+            AppendHistoryFilter(body, "d180", "{{history.halfYear}}");
+            AppendHistoryFilter(body, "d365", "{{history.year}}");
+            AppendHistoryFilter(body, "all", "{{history.all}}");
+            body.Append("<input id=\"histQuery\" class=\"search\" type=\"text\" placeholder=\"{{history.searchPlaceholder}}\" oninput=\"applyFilter()\">");
             body.Append("<span id=\"shown\" class=\"status\"></span>");
-            body.Append("<button class=\"danger\" onclick=\"askClear()\">清空历史</button>");
+            body.Append("<button class=\"danger\" onclick=\"askClear()\">{{history.clear}}</button>");
             body.Append("</div>");
 
             body.Append("<ul id=\"histList\">");
 
             string[] groupKeys = { "today", "yesterday", "earlier" };
-            string[] groupLabels = { "今天", "昨天", "更早" };
+            string[] groupLabels = { "{{history.today}}", "{{history.yesterday}}", "{{history.earlier}}" };
 
             for (int g = 0; g < groupKeys.Length; g++)
             {
@@ -83,12 +83,12 @@ namespace VantageLite.UI
             }
 
             body.Append("</ul>");
-            body.Append("<p id=\"histEmpty\" class=\"empty\" style=\"display:none\">该时间段没有记录。</p>");
+            body.Append("<p id=\"histEmpty\" class=\"empty\" style=\"display:none\">{{history.emptyRange}}</p>");
 
             body.Append("<div id=\"clearBox\" class=\"modal\"><div class=\"panel\">");
-            body.Append("<div class=\"panel-title\">清空全部浏览历史？</div>");
-            body.Append("<div class=\"panel-buttons\"><button class=\"danger\" onclick=\"clearOk()\">清空</button>");
-            body.Append("<button onclick=\"hideClear()\">取消</button></div></div></div>");
+            body.Append("<div class=\"panel-title\">{{history.clearConfirm}}</div>");
+            body.Append("<div class=\"panel-buttons\"><button class=\"danger\" onclick=\"clearOk()\">{{history.clearButton}}</button>");
+            body.Append("<button onclick=\"hideClear()\">{{common.cancel}}</button></div></div></div>");
 
             body.Append("<script>");
             body.Append("function post(o){try{window.chrome.webview.postMessage(JSON.stringify(o));}catch(e){}}");
@@ -114,7 +114,7 @@ namespace VantageLite.UI
                 + "groups[g].style.display=visible?'':'none';}"
                 + "var bs=document.querySelectorAll('.filter');"
                 + "for(var j=0;j<bs.length;j++){bs[j].className='filter'+(bs[j].getAttribute('data-range')===currentRange?' active':'');}"
-                + "document.getElementById('shown').textContent='显示 '+n+' 条';"
+                + "document.getElementById('shown').textContent='{{history.shownTemplate}}'.replace('{0}',n);"
                 + "document.getElementById('histEmpty').style.display=n===0?'block':'none';}");
             body.Append("function askClear(){document.getElementById('clearBox').style.display='flex';}");
             body.Append("function hideClear(){document.getElementById('clearBox').style.display='none';}");
@@ -122,7 +122,7 @@ namespace VantageLite.UI
             body.Append("setRange('all');");
             body.Append("</script>");
 
-            return Page("历史", "共 " + total + " 条", body.ToString());
+            return Page("{{history.title}}", Loc.T("history.count", total), body.ToString());
         }
 
         public static string Downloads(IList<DownloadItem> items)
@@ -149,7 +149,7 @@ namespace VantageLite.UI
                 .Append(".dl-bar i{display:block;height:100%;background:var(--link);width:0}")
                 .Append("</style>");
 
-            body.Append("<div class=\"bar\"><span class=\"status\">共 ").Append(total).Append(" 条</span></div>");
+            body.Append("<div class=\"bar\"><span class=\"status\">").Append(Loc.T("history.count", total)).Append("</span></div>");
             body.Append("<ul class=\"dl-list\">");
 
             for (int i = 0; i < total; i++)
@@ -173,44 +173,44 @@ namespace VantageLite.UI
 
                 if (!string.IsNullOrWhiteSpace(item.Url))
                 {
-                    AppendDownloadIcon(body, "copyLink", id, "复制下载链接", IconCopy);
+                    AppendDownloadIcon(body, "copyLink", id, Loc.T("downloads.copyLink"), IconCopy);
                 }
 
                 if (item.IsActive)
                 {
                     if (item.Paused)
                     {
-                        AppendDownloadIcon(body, "pause", id, "继续", IconPlay);
+                        AppendDownloadIcon(body, "pause", id, Loc.T("downloads.resume"), IconPlay);
                     }
                     else
                     {
-                        AppendDownloadIcon(body, "pause", id, "暂停", IconPause);
+                        AppendDownloadIcon(body, "pause", id, Loc.T("downloads.pause"), IconPause);
                     }
 
-                    AppendDownloadIcon(body, "cancel", id, "取消下载", IconCancel);
+                    AppendDownloadIcon(body, "cancel", id, Loc.T("downloads.cancel"), IconCancel);
                 }
                 else if (item.IsCompleted)
                 {
-                    AppendDownloadIcon(body, "source", id, "打开来源页", IconSource);
-                    AppendDownloadIcon(body, "open", id, "打开文件", IconOpen);
-                    AppendDownloadIcon(body, "folder", id, "打开所在文件夹", IconFolder);
+                    AppendDownloadIcon(body, "source", id, Loc.T("downloads.source"), IconSource);
+                    AppendDownloadIcon(body, "open", id, Loc.T("downloads.open"), IconOpen);
+                    AppendDownloadIcon(body, "folder", id, Loc.T("downloads.openFolder"), IconFolder);
 
                     if (!string.IsNullOrEmpty(item.FilePath) && File.Exists(item.FilePath))
                     {
-                        AppendDownloadIcon(body, "deleteFile", id, "删除磁盘文件", IconDeleteFile);
+                        AppendDownloadIcon(body, "deleteFile", id, Loc.T("downloads.deleteFile"), IconDeleteFile);
                     }
 
-                    AppendDownloadIcon(body, "delete", id, "删除记录", IconDelete);
+                    AppendDownloadIcon(body, "delete", id, Loc.T("downloads.remove"), IconDelete);
                 }
                 else
                 {
                     if (!string.IsNullOrWhiteSpace(item.Url))
                     {
-                        AppendDownloadIcon(body, "source", id, "打开来源页", IconSource);
+                        AppendDownloadIcon(body, "source", id, Loc.T("downloads.source"), IconSource);
                     }
 
-                    AppendDownloadIcon(body, "retry", id, "重试", IconRetry);
-                    AppendDownloadIcon(body, "delete", id, "删除记录", IconDelete);
+                    AppendDownloadIcon(body, "retry", id, Loc.T("downloads.retry"), IconRetry);
+                    AppendDownloadIcon(body, "delete", id, Loc.T("downloads.remove"), IconDelete);
                 }
 
                 body.Append("</div></li>");
@@ -220,7 +220,7 @@ namespace VantageLite.UI
 
             if (total == 0)
             {
-                body.Append("<p class=\"empty\">暂无下载记录。</p>");
+                body.Append("<p class=\"empty\">{{downloads.emptyPage}}</p>");
             }
 
             body.Append("<script>");
@@ -241,7 +241,7 @@ namespace VantageLite.UI
                 + "try{var o=JSON.parse(d);if(o&&o.items){applyStatus(o.items);}}catch(x){}});}");
             body.Append("</script>");
 
-            return Page("下载", "共 " + total + " 条", body.ToString());
+            return Page("{{downloads.pageTitle}}", Loc.T("downloads.count", total), body.ToString());
         }
 
         private static void AppendDownloadIcon(StringBuilder sb, string action, string id, string title, string svg)
@@ -257,25 +257,25 @@ namespace VantageLite.UI
         {
             if (item.IsCompleted)
             {
-                return "已完成 · " + FormatBytes(item.TotalBytes > 0 ? item.TotalBytes : item.BytesReceived);
+                return Loc.T("downloads.state.done") + " · " + FormatBytes(item.TotalBytes > 0 ? item.TotalBytes : item.BytesReceived);
             }
 
             if (string.Equals(item.State, DownloadItem.StatePaused, StringComparison.Ordinal))
             {
-                return "已暂停 · " + FormatProgress(item);
+                return Loc.T("downloads.state.paused") + " · " + FormatProgress(item);
             }
 
             if (string.Equals(item.State, DownloadItem.StateCancelled, StringComparison.Ordinal))
             {
-                return "已取消";
+                return Loc.T("downloads.state.canceled");
             }
 
             if (item.IsFailed)
             {
-                return string.IsNullOrEmpty(item.Error) ? "已中断" : "已中断 · " + item.Error;
+                return string.IsNullOrEmpty(item.Error) ? Loc.T("downloads.state.interrupted") : Loc.T("downloads.state.interrupted") + " · " + item.Error;
             }
 
-            return "下载中 · " + FormatProgress(item);
+            return Loc.T("downloads.state.downloading") + " · " + FormatProgress(item);
         }
 
         private static int DownloadPercent(DownloadItem item)
@@ -363,23 +363,23 @@ namespace VantageLite.UI
 
             if (privateMode)
             {
-                body.Append("<div class=\"nt-private-badge\">隐私浏览模式</div>");
+                body.Append("<div class=\"nt-private-badge\">{{newtab.privacyBanner}}</div>");
             }
 
             body.Append("</div></div>");
 
             body.Append("<form class=\"nt-search\" onsubmit=\"return ntSearch(event)\">");
-            body.Append("<select id=\"ntEngine\" class=\"nt-engine\" onchange=\"ntEngineChanged()\" title=\"搜索引擎\">");
-            AppendSearchOption(body, settings.SearchEngine, "bing", "必应");
-            AppendSearchOption(body, settings.SearchEngine, "baidu", "百度");
+            body.Append("<select id=\"ntEngine\" class=\"nt-engine\" onchange=\"ntEngineChanged()\" title=\"{{newtab.searchEngine}}\">");
+            AppendSearchOption(body, settings.SearchEngine, "bing", "{{settings.engine.bing}}");
+            AppendSearchOption(body, settings.SearchEngine, "baidu", "{{settings.engine.baidu}}");
             AppendSearchOption(body, settings.SearchEngine, "google", "Google");
             AppendSearchOption(body, settings.SearchEngine, "duckduckgo", "DuckDuckGo");
             AppendCustomEngineOptions(body, settings);
             body.Append("</select>");
             body.Append("<input id=\"ntQuery\" type=\"text\" placeholder=\"")
-                .Append(privateMode ? "在隐私模式中搜索或输入网址" : "搜索或输入网址")
+                .Append(privateMode ? "{{newtab.privacyPlaceholder}}" : "{{newtab.searchPlaceholder}}")
                 .Append("\" autocomplete=\"off\" autofocus>");
-            body.Append("<button class=\"nt-go\" type=\"submit\" title=\"搜索\">")
+            body.Append("<button class=\"nt-go\" type=\"submit\" title=\"{{newtab.search}}\">")
                 .Append("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" ")
                 .Append("stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/>")
                 .Append("<line x1=\"16.5\" y1=\"16.5\" x2=\"21\" y2=\"21\"/></svg></button>");
@@ -388,10 +388,10 @@ namespace VantageLite.UI
             if (privateMode)
             {
                 body.Append("<div class=\"nt-private-info\">");
-                body.Append("<div><b>不保存</b>：浏览历史、Cookie 与站点数据、缓存、会话恢复、下载记录</div>");
-                body.Append("<div><b>会保存</b>：书签、设置，以及你主动下载的文件</div>");
-                body.Append("<div>退出隐私浏览模式时，本次会话的临时数据会被清除</div>");
-                body.Append("<div>隐私浏览不会隐藏你的 IP：网络运营商、公司网络管理员和目标网站仍能看到你的访问</div>");
+                body.Append("<div><b>{{newtab.privacy.notSavedLabel}}</b>{{common.colon}}{{newtab.privacy.notSavedList}}</div>");
+                body.Append("<div><b>{{newtab.privacy.savedLabel}}</b>{{common.colon}}{{newtab.privacy.savedList}}</div>");
+                body.Append("<div>{{newtab.privacy.cleared}}</div>");
+                body.Append("<div>{{newtab.privacy.ip}}</div>");
                 body.Append("</div>");
             }
 
@@ -435,7 +435,7 @@ namespace VantageLite.UI
                 + "if(!q){return false;}post({cmd:'navigate',address:ntTarget(q)});return false;}");
             body.Append("</script>");
 
-            return Page(privateMode ? "隐私浏览模式" : "新标签页", string.Empty, body.ToString(), true);
+            return Page(privateMode ? "{{newtab.privacyBanner}}" : "{{newtab.title}}", string.Empty, body.ToString(), true);
         }
 
         private static void AppendShortcuts(StringBuilder sb, BookmarkStore store)
@@ -479,7 +479,7 @@ namespace VantageLite.UI
 
             if (count == 0)
             {
-                sb.Append("<span class=\"hint\">书签工具栏为空，按 Ctrl+D 添加书签后会显示在这里。</span>");
+                sb.Append("<span class=\"hint\">{{bookmarks.emptyBar}}</span>");
             }
 
             sb.Append("</div>");
@@ -508,12 +508,12 @@ namespace VantageLite.UI
 
         private static void AppendCustomEngineRow(StringBuilder sb, CustomSearchEngine engine)
         {
-            sb.Append("<div class=\"engine-row\"><input class=\"ce-name\" type=\"text\" placeholder=\"名称\" value=\"")
+            sb.Append("<div class=\"engine-row\"><input class=\"ce-name\" type=\"text\" placeholder=\"{{settings.engine.name}}\" value=\"")
                 .Append(Escape(engine == null ? string.Empty : engine.Name))
                 .Append("\" oninput=\"refreshEngineSelect();scheduleSave()\">")
                 .Append("<input class=\"ce-url\" type=\"text\" placeholder=\"https://example.com/search?q={query}\" value=\"")
                 .Append(Escape(engine == null ? string.Empty : engine.Url))
-                .Append("\" oninput=\"scheduleSave()\"><button class=\"danger\" onclick=\"removeEngineRow(this)\">删除</button></div>");
+                .Append("\" oninput=\"scheduleSave()\"><button class=\"danger\" onclick=\"removeEngineRow(this)\">{{common.delete}}</button></div>");
         }
 
         private static void AppendCustomEngineOptions(StringBuilder sb, AppSettings settings)
@@ -566,39 +566,46 @@ namespace VantageLite.UI
             StringBuilder body = new StringBuilder();
             body.Append("<div class=\"settings\">");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>启动</h2>")
-                .Append("<p>浏览器启动时打开的页面</p></div><div class=\"card-body\">");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.startup.title}}</h2>")
+                .Append("<p>{{settings.startup.desc}}</p></div><div class=\"card-body\">");
             string homeMode = string.IsNullOrWhiteSpace(settings.HomeMode)
                 ? AppSettings.DefaultHomeMode
                 : settings.HomeMode;
 
-            body.Append("<div class=\"field-row\"><span class=\"label\">启动方式</span><span class=\"control\">")
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.startup.mode}}</span><span class=\"control\">")
                 .Append("<select id=\"homeMode\" onchange=\"syncHomeFields()\">");
-            AppendThemeOption(body, homeMode, "asys", "ASYS 搜索起始页");
-            AppendThemeOption(body, homeMode, "blank", "空白页");
-            AppendThemeOption(body, homeMode, "newtab", "Vantage Lite 新标签页");
-            AppendThemeOption(body, homeMode, "custom", "自定义页面");
+            AppendThemeOption(body, homeMode, "asys", "{{settings.home.asys}}");
+            AppendThemeOption(body, homeMode, "blank", "{{settings.home.blank}}");
+            AppendThemeOption(body, homeMode, "newtab", "{{settings.home.newtab}}");
+            AppendThemeOption(body, homeMode, "custom", "{{settings.home.custom}}");
             body.Append("</select></span></div>");
-            body.Append("<div class=\"field-row\" id=\"homeUrlRow\"><span class=\"label\">自定义网址</span>")
+            body.Append("<div class=\"field-row\" id=\"homeUrlRow\"><span class=\"label\">{{settings.customUrl}}</span>")
                 .Append("<span class=\"control\"><input id=\"home\" type=\"text\" value=\"")
                 .Append(Escape(settings.HomeUrl)).Append("\">")
-                .Append("<span class=\"hint\">仅“自定义页面”时使用</span></span></div>");
+                .Append("<span class=\"hint\">{{settings.homeUrl.hint}}</span></span></div>");
             body.Append("<label class=\"check\"><input id=\"restoreSession\" type=\"checkbox\"")
                 .Append(settings.RestoreSession ? " checked" : string.Empty)
-                .Append("> 启动时恢复上次标签页</label>");
-            body.Append("<span class=\"hint\">与「关闭时清空」互斥；开启清空后不会恢复会话</span>");
+                .Append("> {{settings.restore}}</label>");
+            body.Append("<span class=\"hint\">{{settings.restore.hint}}</span>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>界面</h2>")
-                .Append("<p>主题与工具栏</p></div><div class=\"card-body\">");
-            body.Append("<div class=\"field-row\"><span class=\"label\">主题</span><span class=\"control\">")
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.ui.title}}</h2>")
+                .Append("<p>{{settings.ui.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.theme}}</span><span class=\"control\">")
                 .Append("<select id=\"themeMode\" onchange=\"applyThemeNow()\">");
-            AppendThemeOption(body, settings.ThemeMode, "system", "跟随系统");
-            AppendThemeOption(body, settings.ThemeMode, "light", "浅色");
-            AppendThemeOption(body, settings.ThemeMode, "dark", "深色");
-            body.Append("</select><span class=\"hint\">跟随系统会随 Windows 应用模式自动切换</span></span></div>");
+            AppendThemeOption(body, settings.ThemeMode, "system", "{{settings.theme.system}}");
+            AppendThemeOption(body, settings.ThemeMode, "light", "{{settings.theme.light}}");
+            AppendThemeOption(body, settings.ThemeMode, "dark", "{{settings.theme.dark}}");
+            body.Append("</select><span class=\"hint\">{{settings.theme.hint}}</span></span></div>");
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.language}}</span><span class=\"control\">")
+                .Append("<select id=\"language\" onchange=\"saveSettings()\">");
+            AppendThemeOption(body, settings.Language, "auto", "{{settings.language.auto}}");
+            AppendThemeOption(body, settings.Language, "zh-Hans", "{{settings.language.zhHans}}");
+            AppendThemeOption(body, settings.Language, "zh-Hant", "{{settings.language.zhHant}}");
+            AppendThemeOption(body, settings.Language, "en", "{{settings.language.en}}");
+            body.Append("</select><span class=\"hint\">{{settings.language.restart}}</span></span></div>");
             string currentZoom = settings.DefaultZoomPercent.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            body.Append("<div class=\"field-row\"><span class=\"label\">默认缩放</span><span class=\"control\">")
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.zoom}}</span><span class=\"control\">")
                 .Append("<span style=\"display:inline-flex;align-items:center;gap:6px\">")
                 .Append("<button type=\"button\" onclick=\"stepZoom(-1)\">\u2212</button>")
                 .Append("<span id=\"defaultZoomValue\" style=\"min-width:56px;text-align:center\">")
@@ -606,113 +613,113 @@ namespace VantageLite.UI
                 .Append("<button type=\"button\" onclick=\"stepZoom(1)\">+</button>")
                 .Append("</span>")
                 .Append("<input id=\"defaultZoom\" type=\"hidden\" value=\"").Append(currentZoom).Append("\">")
-                .Append("<span class=\"hint\">新标签页与导航后的默认比例；Ctrl+0 可临时恢复 100%</span></span></div>");
+                .Append("<span class=\"hint\">{{settings.zoom.hint}}</span></span></div>");
             body.Append("<label class=\"check\"><input id=\"showZoomControls\" type=\"checkbox\"")
                 .Append(settings.ShowZoomControls ? " checked" : string.Empty)
-                .Append("> 在地址栏显示缩放控件（− / 比例 / +）</label>");
-            body.Append("<span class=\"hint\">关闭时仅在缩放与默认值不同时显示百分比，点击百分比恢复默认比例</span>");
+                .Append("> {{settings.zoomControls}}</label>");
+            body.Append("<span class=\"hint\">{{settings.zoomControls.hint}}</span>");
             body.Append("<label class=\"check\"><input id=\"bar\" type=\"checkbox\"")
                 .Append(settings.ShowBookmarksBar ? " checked" : string.Empty)
-                .Append("> 显示书签栏</label>");
+                .Append("> {{settings.bookmarksBar}}</label>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>标签页</h2>")
-                .Append("<p>鼠标操作与固定标签</p></div><div class=\"card-body\">");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.tabs.title}}</h2>")
+                .Append("<p>{{settings.tabs.desc}}</p></div><div class=\"card-body\">");
             body.Append("<label class=\"check\"><input id=\"tabDblClose\" type=\"checkbox\"")
                 .Append(settings.TabDoubleClickClose ? " checked" : string.Empty)
-                .Append("> 双击标签关闭</label>");
+                .Append("> {{settings.tabs.dblClose}}</label>");
             body.Append("<label class=\"check\"><input id=\"tabMidClose\" type=\"checkbox\"")
                 .Append(settings.TabMiddleClickClose ? " checked" : string.Empty)
-                .Append("> 中键点击标签关闭</label>");
+                .Append("> {{settings.tabs.midClose}}</label>");
             body.Append("<label class=\"check\"><input id=\"pinTabs\" type=\"checkbox\"")
                 .Append(settings.PinnedTabs ? " checked" : string.Empty)
-                .Append("> 允许固定标签页</label>");
-            body.Append("<span class=\"hint\">固定标签会移到标签条左侧，并在下次恢复会话时保留</span>");
+                .Append("> {{settings.tabs.pin}}</label>");
+            body.Append("<span class=\"hint\">{{settings.tabs.pin.hint}}</span>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>搜索</h2>")
-                .Append("<p>地址栏与新标签页使用的搜索引擎</p></div><div class=\"card-body\">");
-            body.Append("<div class=\"field-row\"><span class=\"label\">搜索引擎</span><span class=\"control\">")
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.search.title}}</h2>")
+                .Append("<p>{{settings.search.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.search.engine}}</span><span class=\"control\">")
                 .Append("<select id=\"search\">");
-            AppendSearchOption(body, settings.SearchEngine, "bing", "必应");
-            AppendSearchOption(body, settings.SearchEngine, "baidu", "百度");
+            AppendSearchOption(body, settings.SearchEngine, "bing", "{{settings.engine.bing}}");
+            AppendSearchOption(body, settings.SearchEngine, "baidu", "{{settings.engine.baidu}}");
             AppendSearchOption(body, settings.SearchEngine, "google", "Google");
             AppendSearchOption(body, settings.SearchEngine, "duckduckgo", "DuckDuckGo");
             AppendCustomEngineOptions(body, settings);
             body.Append("</select>");
-            body.Append("<span class=\"hint\">自定义引擎可在下方卡片中添加</span></span></div>");
+            body.Append("<span class=\"hint\">{{settings.search.hint}}</span></span></div>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>新标签页</h2>")
-                .Append("<p>Ctrl+T 和 + 按钮打开的内容</p></div><div class=\"card-body\">");
-            body.Append("<div class=\"field-row\"><span class=\"label\">打开方式</span><span class=\"control\">")
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.newtab.title}}</h2>")
+                .Append("<p>{{settings.newtab.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.newtab.mode}}</span><span class=\"control\">")
                 .Append("<select id=\"newTabMode\" onchange=\"syncNewTabFields()\">");
-            AppendNewTabOption(body, settings.NewTabMode, "builtin", "Vantage Lite 新标签页");
-            AppendNewTabOption(body, settings.NewTabMode, "blank", "空白页");
-            AppendNewTabOption(body, settings.NewTabMode, "home", "使用当前主页");
-            AppendNewTabOption(body, settings.NewTabMode, "custom", "自定义页面");
+            AppendNewTabOption(body, settings.NewTabMode, "builtin", "{{settings.home.newtab}}");
+            AppendNewTabOption(body, settings.NewTabMode, "blank", "{{settings.home.blank}}");
+            AppendNewTabOption(body, settings.NewTabMode, "home", "{{settings.newtab.home}}");
+            AppendNewTabOption(body, settings.NewTabMode, "custom", "{{settings.home.custom}}");
             body.Append("</select></span></div>");
-            body.Append("<div class=\"field-row\" id=\"newTabUrlRow\"><span class=\"label\">自定义网址</span>")
+            body.Append("<div class=\"field-row\" id=\"newTabUrlRow\"><span class=\"label\">{{settings.customUrl}}</span>")
                 .Append("<span class=\"control\"><input id=\"newTabUrl\" type=\"text\" value=\"")
                 .Append(Escape(settings.NewTabUrl)).Append("\">")
-                .Append("<span class=\"hint\">仅“自定义页面”时使用，留空则回退到内置页</span></span></div>");
-            body.Append("<div class=\"field-row\" id=\"newTabShortcutRow\"><span class=\"label\">快捷入口</span>")
+                .Append("<span class=\"hint\">{{settings.newtab.hint}}</span></span></div>");
+            body.Append("<div class=\"field-row\" id=\"newTabShortcutRow\"><span class=\"label\">{{settings.newtab.shortcuts}}</span>")
                 .Append("<span class=\"control\"><label class=\"check\"><input id=\"ntShortcuts\" type=\"checkbox\"")
                 .Append(settings.NewTabShortcuts ? " checked" : string.Empty)
-                .Append("> 显示书签快捷入口</label>")
-                .Append("<span class=\"hint\">仅“Vantage Lite 新标签页”时生效</span></span></div>");
+                .Append("> {{settings.newtab.shortcutsLabel}}</label>")
+                .Append("<span class=\"hint\">{{settings.newtab.shortcuts.hint}}</span></span></div>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>隐私</h2>")
-                .Append("<p>Cookie 与浏览痕迹</p></div><div class=\"card-body\">");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.privacy.title}}</h2>")
+                .Append("<p>{{settings.privacy.desc}}</p></div><div class=\"card-body\">");
             body.Append("<label class=\"check\"><input id=\"clearOnExit\" type=\"checkbox\"")
                 .Append(settings.ClearOnExit ? " checked" : string.Empty)
-                .Append("> 每次关闭时清空 Cookie 和浏览记录</label>");
+                .Append("> {{settings.privacy.clearOnExit}}</label>");
             body.Append("<div class=\"button-row\">")
-                .Append("<button onclick=\"askAction('清理所有 Cookie','清理后所有网站将退出登录。','clearCookies')\">清理所有 Cookie</button>")
-                .Append("<button onclick=\"askAction('清空浏览记录','将删除全部本地历史记录。','clearHistory')\">清空浏览记录</button>")
-                .Append("<button class=\"danger\" onclick=\"askAction('清空所有使用痕迹','将清除 Cookie、缓存、历史等数据；书签和设置会保留。','clearAllData')\">清空所有使用痕迹</button>")
+                .Append("<button onclick=\"askAction('{{settings.clearCookies}}','{{settings.clearCookies.hint}}','clearCookies')\">{{settings.clearCookies}}</button>")
+                .Append("<button onclick=\"askAction('{{settings.clearHistory}}','{{settings.clearHistory.hint}}','clearHistory')\">{{settings.clearHistory}}</button>")
+                .Append("<button class=\"danger\" onclick=\"askAction('{{settings.clearAll}}','{{settings.clearAll.hint}}','clearAllData')\">{{settings.clearAll}}</button>")
                 .Append("</div>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>下载</h2>")
-                .Append("<p>文件保存位置；下载面板由 WebView2 提供</p></div><div class=\"card-body\">");
-            body.Append("<div class=\"field-row\"><span class=\"label\">保存目录</span>")
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.downloads.title}}</h2>")
+                .Append("<p>{{settings.downloads.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{settings.downloadDir}}</span>")
                 .Append("<span class=\"control dir-row\"><input id=\"downloadDir\" type=\"text\" value=\"")
                 .Append(Escape(settings.DownloadDirectory))
-                .Append("\" placeholder=\"留空则使用系统下载文件夹\">")
-                .Append("<button onclick=\"pickDownloadDir()\">浏览…</button></span></div>");
-            body.Append("<span class=\"hint\">留空则使用系统默认下载文件夹；修改后新下载立即生效</span>");
+                .Append("\" placeholder=\"{{settings.downloadDir.placeholder}}\">")
+                .Append("<button onclick=\"pickDownloadDir()\">{{settings.browse}}</button></span></div>");
+            body.Append("<span class=\"hint\">{{settings.downloadDir.hint}}</span>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>书签</h2>")
-                .Append("<p>从已安装的浏览器导入书签</p></div><div class=\"card-body\">");
-            body.Append("<div class=\"button-row\"><button onclick=\"importBookmarks()\">导入书签…</button></div>");
-            body.Append("<span class=\"hint\">支持 Chrome、Edge、Brave、Vivaldi、Opera、Firefox、Vantage 等；也可从 HTML 或 .url 文件导入</span>");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.bookmarks.title}}</h2>")
+                .Append("<p>{{settings.bookmarks.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<div class=\"button-row\"><button onclick=\"importBookmarks()\">{{settings.bookmarks.import}}</button></div>");
+            body.Append("<span class=\"hint\">{{settings.bookmarks.hint}}</span>");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>内容过滤</h2>")
-                .Append("<p>规则由你提供，程序不内置规则</p></div><div class=\"card-body\">");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.filter.title}}</h2>")
+                .Append("<p>{{settings.filter.desc}}</p></div><div class=\"card-body\">");
             body.Append("<label class=\"check\"><input id=\"contentFilter\" type=\"checkbox\"")
                 .Append(settings.EnableContentFilter ? " checked" : string.Empty)
-                .Append("> 启用内容过滤</label>");
-            body.Append("<span class=\"hint\">示例仅演示语法，正式规则请自行导入或订阅</span>");
-            body.Append("<div class=\"button-row\"><button onclick=\"manageFilters()\">管理规则…</button></div>");
+                .Append("> {{settings.filter.enable}}</label>");
+            body.Append("<span class=\"hint\">{{settings.filter.hint}}</span>");
+            body.Append("<div class=\"button-row\"><button onclick=\"manageFilters()\">{{settings.filter.manage}}</button></div>");
             
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>性能</h2>")
-                .Append("<p>控制后台标签占用的内存</p></div><div class=\"card-body\">");
-            AppendNumberRow(body, "maxTabs", "最大存活标签页", settings.MaxLiveTabs, 1, 50,
-                "同时保留的 WebView2 实例上限");
-            AppendNumberRow(body, "suspend", "后台挂起等待（秒）", settings.SuspendAfterSeconds, 0, 3600,
-                "0 表示不自动挂起");
-            AppendNumberRow(body, "discard", "挂起后销毁等待（分钟）", settings.DiscardAfterMinutes, 0, 1440,
-                "0 表示不自动销毁");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.performance.title}}</h2>")
+                .Append("<p>{{settings.performance.desc}}</p></div><div class=\"card-body\">");
+            AppendNumberRow(body, "maxTabs", "{{settings.maxTabs}}", settings.MaxLiveTabs, 1, 50,
+                "{{settings.maxTabs.hint}}");
+            AppendNumberRow(body, "suspend", "{{settings.suspend}}", settings.SuspendAfterSeconds, 0, 3600,
+                "{{settings.suspend.hint}}");
+            AppendNumberRow(body, "discard", "{{settings.discard}}", settings.DiscardAfterMinutes, 0, 1440,
+                "{{settings.discard.hint}}");
             body.Append("</div></section>");
 
-            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>自定义搜索引擎</h2>")
-                .Append("<p>名称 + 搜索 URL，用 {query} 代表关键词</p></div><div class=\"card-body\">");
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.engines.title}}</h2>")
+                .Append("<p>{{settings.engines.desc}}</p></div><div class=\"card-body\">");
             body.Append("<div id=\"customEngines\">");
 
             if (settings.CustomSearchEngines != null)
@@ -724,7 +731,7 @@ namespace VantageLite.UI
             }
 
             body.Append("</div>");
-            body.Append("<div><button onclick=\"addCustomEngine()\">＋ 添加搜索引擎</button></div>");
+            body.Append("<div><button onclick=\"addCustomEngine()\">{{settings.engines.add}}</button></div>");
             body.Append("</div></section>");
 
             body.Append("</div>");
@@ -732,10 +739,10 @@ namespace VantageLite.UI
             body.Append("<div id=\"actionBox\" class=\"modal\"><div class=\"panel\">")
                 .Append("<div class=\"panel-title\" id=\"actionTitle\"></div>")
                 .Append("<p id=\"actionText\" class=\"hint\" style=\"margin:8px 0 0\"></p>")
-                .Append("<div class=\"panel-buttons\"><button class=\"danger\" onclick=\"actionConfirm()\">确定</button>")
-                .Append("<button onclick=\"hideAction()\">取消</button></div></div></div>");
+                .Append("<div class=\"panel-buttons\"><button class=\"danger\" onclick=\"actionConfirm()\">{{common.ok}}</button>")
+                .Append("<button onclick=\"hideAction()\">{{common.cancel}}</button></div></div></div>");
 
-            body.Append("<div class=\"savebar\"><span class=\"hint\">更改会自动保存</span>")
+            body.Append("<div class=\"savebar\"><span class=\"hint\">{{settings.autosave}}</span>")
                 .Append("<span id=\"status\" class=\"status\"></span></div>");
 
             body.Append("<script>");
@@ -747,13 +754,13 @@ namespace VantageLite.UI
                 + "document.getElementById('actionBox').style.display='flex';}");
             body.Append("function hideAction(){document.getElementById('actionBox').style.display='none';pendingCmd='';}");
             body.Append("function actionConfirm(){var c=pendingCmd;hideAction();if(c){post({cmd:c});}}");
-            body.Append("var BUILTIN_ENGINES=[['bing','必应'],['baidu','百度'],['google','Google'],['duckduckgo','DuckDuckGo']];");
+            body.Append("var BUILTIN_ENGINES=[['bing','{{settings.engine.bing}}'],['baidu','{{settings.engine.baidu}}'],['google','Google'],['duckduckgo','DuckDuckGo']];");
             body.Append("function applyThemeNow(){post({cmd:'theme',theme:document.getElementById('themeMode').value});}");
             body.Append("function addCustomEngine(){var box=document.getElementById('customEngines');"
                 + "var row=document.createElement('div');row.className='engine-row';"
-                + "row.innerHTML='<input class=\"ce-name\" type=\"text\" placeholder=\"名称\" oninput=\"refreshEngineSelect();scheduleSave()\">"
+                + "row.innerHTML='<input class=\"ce-name\" type=\"text\" placeholder=\"{{settings.engine.name}}\" oninput=\"refreshEngineSelect();scheduleSave()\">"
                 + "<input class=\"ce-url\" type=\"text\" placeholder=\"https://example.com/search?q={query}\" oninput=\"scheduleSave()\">"
-                + "<button class=\"danger\" onclick=\"removeEngineRow(this)\">删除</button>';"
+                + "<button class=\"danger\" onclick=\"removeEngineRow(this)\">{{common.delete}}</button>';"
                 + "box.appendChild(row);refreshEngineSelect();}");
             body.Append("function removeEngineRow(btn){btn.parentNode.parentNode.removeChild(btn.parentNode);refreshEngineSelect();scheduleSave();}");
             body.Append("function refreshEngineSelect(){var sel=document.getElementById('search');var cur=sel.value;sel.innerHTML='';"
@@ -797,11 +804,11 @@ namespace VantageLite.UI
                 + "var homeMode=document.getElementById('homeMode').value;"
                 + "var home=document.getElementById('home').value.trim();"
                 + "var maxTabs=parseInt(document.getElementById('maxTabs').value,10);"
-                + "if(!(maxTabs>=1&&maxTabs<=50)){document.getElementById('status').textContent='标签页数量需在 1-50 之间';return;}"
+                + "if(!(maxTabs>=1&&maxTabs<=50)){document.getElementById('status').textContent='{{settings.error.maxTabs}}';return;}"
                 + "var suspend=parseInt(document.getElementById('suspend').value,10);"
-                + "if(!(suspend>=0&&suspend<=3600)){document.getElementById('status').textContent='挂起等待需在 0-3600 秒之间';return;}"
+                + "if(!(suspend>=0&&suspend<=3600)){document.getElementById('status').textContent='{{settings.error.suspend}}';return;}"
                 + "var discard=parseInt(document.getElementById('discard').value,10);"
-                + "if(!(discard>=0&&discard<=1440)){document.getElementById('status').textContent='销毁等待需在 0-1440 分钟之间';return;}"
+                + "if(!(discard>=0&&discard<=1440)){document.getElementById('status').textContent='{{settings.error.discard}}';return;}"
                 + "var search=document.getElementById('search').value;"
                 + "var themeMode=document.getElementById('themeMode').value;"
                 + "var clearOnExit=document.getElementById('clearOnExit').checked;"
@@ -816,10 +823,11 @@ namespace VantageLite.UI
                 + "var defaultZoom=parseInt(document.getElementById('defaultZoom').value,10);"
                 + "var showZoomControls=document.getElementById('showZoomControls').checked;"
                 + "var downloadDir=document.getElementById('downloadDir').value.trim();"
+                + "var language=document.getElementById('language').value;"
                 + "var engines=[];var rows=document.querySelectorAll('#customEngines .engine-row');"
                 + "for(var i=0;i<rows.length;i++){var n=rows[i].querySelector('.ce-name').value.trim();"
                 + "var u=rows[i].querySelector('.ce-url').value.trim();if(n&&u){engines.push({name:n,url:u});}}"
-                + "post({cmd:'settings',homeMode:homeMode,home:home,customEngines:engines,maxTabs:maxTabs,suspendSeconds:suspend,discardMinutes:discard,search:search,theme:themeMode,clearOnExit:clearOnExit,restoreSession:restoreSession,newTabMode:newTabMode,newTabUrl:newTabUrl,newTabShortcuts:ntShortcuts,bookmarksBar:bar,downloadDir:downloadDir,tabDoubleClickClose:tabDblClose,tabMiddleClickClose:tabMidClose,pinnedTabs:pinnedTabs,defaultZoom:defaultZoom,showZoomControls:showZoomControls,contentFilter:document.getElementById('contentFilter').checked});"
+                + "post({cmd:'settings',homeMode:homeMode,home:home,customEngines:engines,maxTabs:maxTabs,suspendSeconds:suspend,discardMinutes:discard,search:search,theme:themeMode,clearOnExit:clearOnExit,restoreSession:restoreSession,newTabMode:newTabMode,newTabUrl:newTabUrl,newTabShortcuts:ntShortcuts,bookmarksBar:bar,downloadDir:downloadDir,tabDoubleClickClose:tabDblClose,tabMiddleClickClose:tabMidClose,pinnedTabs:pinnedTabs,defaultZoom:defaultZoom,showZoomControls:showZoomControls,contentFilter:document.getElementById('contentFilter').checked,language:language});"
                 + "}");
             body.Append("if(window.chrome&&window.chrome.webview){"
                 + "window.chrome.webview.addEventListener('message',function(e){"
@@ -829,7 +837,7 @@ namespace VantageLite.UI
                 + "if(s){s.textContent=d||'';}});}");
             body.Append("</script>");
 
-            return Page("设置", "Vantage Lite 基础选项", body.ToString());
+            return Page("{{settings.title}}", "{{settings.subtitle}}", body.ToString());
         }
 
         private static void AppendTextRow(StringBuilder sb, string id, string label, string value, string hint)
@@ -888,17 +896,17 @@ namespace VantageLite.UI
             StringBuilder body = new StringBuilder();
 
             body.Append("<div class=\"bar\">");
-            body.Append("<button onclick=\"newFolder('").Append(BookmarkStore.ToolbarId).Append("')\">＋ 文件夹</button>");
-            body.Append("<button onclick=\"toggleBar()\">书签栏</button>");
-            body.Append("<button onclick=\"importBookmarks()\">导入书签…</button>");
-            body.Append("<input id=\"bmQuery\" class=\"search\" type=\"text\" placeholder=\"搜索书签\" oninput=\"applyBookmarkSearch()\">");
+            body.Append("<button onclick=\"newFolder('").Append(BookmarkStore.ToolbarId).Append("')\">{{bookmarks.newFolder}}</button>");
+            body.Append("<button onclick=\"toggleBar()\">{{bookmarks.bar}}</button>");
+            body.Append("<button onclick=\"importBookmarks()\">{{settings.bookmarks.import}}</button>");
+            body.Append("<input id=\"bmQuery\" class=\"search\" type=\"text\" placeholder=\"{{bookmarks.searchPlaceholder}}\" oninput=\"applyBookmarkSearch()\">");
             body.Append("<span class=\"clip\">").Append(Escape(ClipboardText(store))).Append("</span>");
-            body.Append("<span id=\"status\" class=\"status\">").Append(Escape(string.IsNullOrEmpty(status) ? "连接中…" : status)).Append("</span>");
+            body.Append("<span id=\"status\" class=\"status\">").Append(Escape(string.IsNullOrEmpty(status) ? Loc.T("bookmarks.connecting") : status)).Append("</span>");
             body.Append("</div>");
 
             if (total == 0)
             {
-                body.Append("<p class=\"empty\">还没有书签。按 Ctrl+D 添加，或继续用下面的文件夹整理。</p>");
+                body.Append("<p class=\"empty\">{{bookmarks.empty}}</p>");
             }
 
             // 即使没有书签，也要渲染文件夹树，否则空文件夹无法管理。
@@ -907,38 +915,38 @@ namespace VantageLite.UI
             body.Append("</ul>");
 
             body.Append("<div id=\"menu\" class=\"menu\">");
-            body.Append("<div data-folder=\"1\" data-action=\"newFolder\" onclick=\"menuAction('newFolder')\">新建子文件夹</div>");
-            body.Append("<div data-folder=\"1\" data-action=\"paste\" onclick=\"menuAction('paste')\">粘贴</div>");
-            body.Append("<div data-action=\"cut\" onclick=\"menuAction('cut')\">剪切</div>");
-            body.Append("<div data-action=\"copy\" onclick=\"menuAction('copy')\">复制</div>");
-            body.Append("<div data-action=\"move\" onclick=\"menuAction('move')\">移动到文件夹…</div>");
-            body.Append("<div data-action=\"rename\" onclick=\"menuAction('rename')\">重命名…</div>");
-            body.Append("<div data-bookmark=\"1\" data-action=\"editUrl\" onclick=\"menuAction('editUrl')\">编辑网址…</div>");
-            body.Append("<div class=\"danger\" data-action=\"delete\" onclick=\"menuAction('delete')\">删除</div>");
+            body.Append("<div data-folder=\"1\" data-action=\"newFolder\" onclick=\"menuAction('newFolder')\">{{bookmarks.newSubfolder}}</div>");
+            body.Append("<div data-folder=\"1\" data-action=\"paste\" onclick=\"menuAction('paste')\">{{bm.paste}}</div>");
+            body.Append("<div data-action=\"cut\" onclick=\"menuAction('cut')\">{{bm.cut}}</div>");
+            body.Append("<div data-action=\"copy\" onclick=\"menuAction('copy')\">{{bm.copy}}</div>");
+            body.Append("<div data-action=\"move\" onclick=\"menuAction('move')\">{{bm.moveToEllipsis}}</div>");
+            body.Append("<div data-action=\"rename\" onclick=\"menuAction('rename')\">{{bm.renameEllipsis}}</div>");
+            body.Append("<div data-bookmark=\"1\" data-action=\"editUrl\" onclick=\"menuAction('editUrl')\">{{bm.editUrlEllipsis}}</div>");
+            body.Append("<div class=\"danger\" data-action=\"delete\" onclick=\"menuAction('delete')\">{{bm.delete}}</div>");
             body.Append("</div>");
 
             body.Append("<div id=\"moveBox\" class=\"modal\"><div class=\"panel\">");
-            body.Append("<div class=\"panel-title\">移动到文件夹</div>");
+            body.Append("<div class=\"panel-title\">{{bm.moveTo}}</div>");
             body.Append("<select id=\"moveSelect\">");
             AppendFolderOptions(root, body, 0);
             body.Append("</select>");
-            body.Append("<div class=\"panel-buttons\"><button onclick=\"confirmMove()\">确定</button>");
-            body.Append("<button onclick=\"hideMove()\">取消</button></div></div></div>");
+            body.Append("<div class=\"panel-buttons\"><button onclick=\"confirmMove()\">{{common.ok}}</button>");
+            body.Append("<button onclick=\"hideMove()\">{{common.cancel}}</button></div></div></div>");
 
             body.Append("<div id=\"askBox\" class=\"modal\"><div class=\"panel\">");
             body.Append("<div class=\"panel-title\" id=\"askTitle\"></div>");
             body.Append("<input id=\"askInput\" type=\"text\">");
-            body.Append("<div class=\"panel-buttons\"><button onclick=\"askOk()\">确定</button>");
-            body.Append("<button onclick=\"askCancel()\">取消</button></div></div></div>");
+            body.Append("<div class=\"panel-buttons\"><button onclick=\"askOk()\">{{common.ok}}</button>");
+            body.Append("<button onclick=\"askCancel()\">{{common.cancel}}</button></div></div></div>");
 
             body.Append("<div id=\"confirmBox\" class=\"modal\"><div class=\"panel\">");
             body.Append("<div class=\"panel-title\" id=\"confirmText\"></div>");
-            body.Append("<div class=\"panel-buttons\"><button class=\"danger\" onclick=\"confirmOk()\">删除</button>");
-            body.Append("<button onclick=\"confirmCancel()\">取消</button></div></div></div>");
+            body.Append("<div class=\"panel-buttons\"><button class=\"danger\" onclick=\"confirmOk()\">{{common.delete}}</button>");
+            body.Append("<button onclick=\"confirmCancel()\">{{common.cancel}}</button></div></div></div>");
 
             body.Append(BuildScript(store, !string.IsNullOrEmpty(status)));
 
-            return Page("书签", "共 " + total + " 个书签 · 点行尾 ⋯ 管理", body.ToString());
+            return Page("{{bookmarks.title}}", Loc.T("bookmarks.stats", total), body.ToString());
         }
 
         private static void AppendChildren(BookmarkNode node, StringBuilder sb, int[] rendered, ICollection<string> expanded)
@@ -1311,10 +1319,10 @@ snapshotTree();
         {
             if (store == null || string.IsNullOrEmpty(store.ClipboardId))
             {
-                return "剪贴板为空";
+                return Loc.T("bookmarks.clipboardEmpty");
             }
 
-            return (store.ClipboardCut ? "已剪切「" : "已复制「") + store.ClipboardTitle + "」";
+            return Loc.T(store.ClipboardCut ? "bookmarks.cutDone" : "bookmarks.copyDone", store.ClipboardTitle);
         }
 
         private static string Icon(string url, bool folder, bool warm)

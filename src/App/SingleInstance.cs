@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -43,7 +44,7 @@ namespace VantageLite.App
             _mutex = null;
 
             MessageBox.Show(
-                "Vantage Lite 已在运行。\n\n同一数据目录只允许一个实例，避免重复占用内存。",
+                Loc.T("app.alreadyRunning"),
                 "Vantage Lite",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);

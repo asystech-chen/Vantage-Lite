@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.IO;
 using System.Runtime.Serialization;
 using Microsoft.Web.WebView2.Core;
@@ -109,7 +110,7 @@ namespace VantageLite.Downloads
                     return Path.GetFileName(FilePath);
                 }
 
-                return "下载文件";
+                return Loc.T("download.defaultFileName");
             }
         }
 

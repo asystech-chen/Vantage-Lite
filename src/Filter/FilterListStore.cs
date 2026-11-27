@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using VantageLite.Diagnostics;
+using VantageLite.Localization;
 using VantageLite.Storage;
 
 namespace VantageLite.Filter
@@ -198,7 +199,7 @@ namespace VantageLite.Filter
         {
             FilterListInfo list = new FilterListInfo();
             list.Id = NewId();
-            list.Name = string.IsNullOrWhiteSpace(name) ? "我的规则" : name.Trim();
+            list.Name = string.IsNullOrWhiteSpace(name) ? Loc.T("filter.list.defaultName") : name.Trim();
             list.Kind = FilterListInfo.KindManual;
             list.Format = FilterListInfo.FormatStandard;
             list.Enabled = false;
@@ -223,7 +224,7 @@ namespace VantageLite.Filter
         {
             FilterListInfo list = new FilterListInfo();
             list.Id = NewId();
-            list.Name = string.IsNullOrWhiteSpace(name) ? "导入的规则" : name.Trim();
+            list.Name = string.IsNullOrWhiteSpace(name) ? Loc.T("filter.list.imported") : name.Trim();
             list.Kind = FilterListInfo.KindManual;
             list.Format = string.Equals(format, FilterListInfo.FormatHosts, StringComparison.OrdinalIgnoreCase)
                 ? FilterListInfo.FormatHosts
@@ -237,7 +238,7 @@ namespace VantageLite.Filter
         {
             FilterListInfo list = new FilterListInfo();
             list.Id = "example";
-            list.Name = "示例规则（仅演示，不生效）";
+            list.Name = Loc.T("filter.list.example");
             list.Kind = FilterListInfo.KindExample;
             list.Format = FilterListInfo.FormatStandard;
             list.Enabled = false;

@@ -1,4 +1,5 @@
 using System;
+using VantageLite.Localization;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -21,7 +22,7 @@ namespace VantageLite.Filter
             if (!Uri.TryCreate(url, UriKind.Absolute, out uri) ||
                 (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
             {
-                error = "只支持 http/https 地址";
+                error = Loc.T("filter.error.urlScheme");
                 return null;
             }
 
@@ -43,7 +44,7 @@ namespace VantageLite.Filter
                 {
                     if (stream == null)
                     {
-                        error = "服务器没有返回内容";
+                        error = Loc.T("filter.error.emptyResponse");
                         return null;
                     }
 
@@ -58,7 +59,7 @@ namespace VantageLite.Filter
                             total += read;
                             if (total > MaxBytes)
                             {
-                                error = "规则文件超过 8MB 上限";
+                                error = Loc.T("filter.error.tooLarge");
                                 return null;
                             }
 
@@ -68,7 +69,7 @@ namespace VantageLite.Filter
                         string text = Decode(buffer.ToArray());
                         if (LooksLikeHtml(text))
                         {
-                            error = "返回内容像网页而不是规则文件";
+                            error = Loc.T("filter.error.notRules");
                             return null;
                         }
 

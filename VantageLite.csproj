@@ -13,6 +13,8 @@
     <Copyright>2026© ASYS Technology</Copyright>
     <FileVersion>$(Version)</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
+    <!-- 新 SDK 默认会把 +git sha 拼进 InformationalVersion，关于框会变成一串哈希。 -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>Resources\vantage.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <PlatformTarget>x64</PlatformTarget>
@@ -26,6 +28,7 @@
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Runtime.Serialization" />
   </ItemGroup>
 
@@ -34,6 +37,11 @@
     <EmbeddedResource Include="Resources\vantage-logo.png" LogicalName="VantageLite.Logo.png" />
     <!-- 新标签页直接内联 SVG。 -->
     <EmbeddedResource Include="Resources\vantage-logo.svg" LogicalName="VantageLite.Logo.svg" />
+    <!-- 内容过滤的示例规则（默认关闭，仅演示语法，不含任何有效拦截规则）。 -->
+    <EmbeddedResource Include="Resources\filter-example.txt" LogicalName="VantageLite.Filter.ExampleRules.txt" />
+    <!-- 内容过滤内核：由 scripts/build-adblock.sh 生成，deflate 压缩后内嵌。 -->
+    <EmbeddedResource Include="native\prebuilt\vantage_adblock.dll.deflate"
+                      LogicalName="VantageLite.Native.vantage_adblock.dll" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,22 +49,56 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- 单文件：WebView2 的托管 DLL 和 x64 Loader 全部嵌入 exe，运行时从资源加载。
+  <!-- 构建期把外部 DLL 压成 deflate 再嵌入：单文件体积从 ~2.3MB 降到 ~1.5MB。
+       CompressionLevel.Optimal 在 .NET Framework 4.5+ 与 MSBuild 内联任务里都可用。 -->
+  <UsingTask TaskName="VantageDeflate" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        using (FileStream input = File.OpenRead(Source))
+        using (FileStream output = File.Create(Destination))
+        using (DeflateStream deflate = new DeflateStream(output, CompressionLevel.Optimal))
+        {
+            input.CopyTo(deflate);
+        }
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <!-- 单文件：WebView2 的托管 DLL 和 x64 Loader 全部压缩后嵌入 exe，运行时解压。
        用 Target 而不是静态 ItemGroup，避免首次 restore 前包路径属性为空。 -->
-  <Target Name="EmbedWebView2Assemblies" BeforeTargets="PrepareForBuild">
+  <Target Name="PackEmbeddedPayloads" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(PkgMicrosoft_Web_WebView2)' == ''"
            Text="找不到 Microsoft.Web.WebView2 包路径，请先执行 dotnet restore。" />
     <Error Condition="!Exists('$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll')"
            Text="找不到 Microsoft.Web.WebView2.Core.dll，请检查 NuGet 缓存。" />
     <Error Condition="!Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll')"
            Text="找不到 x64 WebView2Loader.dll，请检查 NuGet 缓存。" />
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\native\prebuilt\vantage_adblock.dll.deflate')"
+           Text="缺少 native\prebuilt\vantage_adblock.dll.deflate，请先运行 scripts/build-adblock.sh。" />
+
+    <VantageDeflate Source="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll"
+                    Destination="$(IntermediateOutputPath)packed\webview2-core.deflate" />
+    <VantageDeflate Source="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.WinForms.dll"
+                    Destination="$(IntermediateOutputPath)packed\webview2-winforms.deflate" />
+    <VantageDeflate Source="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll"
+                    Destination="$(IntermediateOutputPath)packed\webview2-loader.deflate" />
 
     <ItemGroup>
-      <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll"
+      <EmbeddedResource Include="$(IntermediateOutputPath)packed\webview2-core.deflate"
                         LogicalName="VantageLite.Embedded.Microsoft.Web.WebView2.Core.dll" />
-      <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.WinForms.dll"
+      <EmbeddedResource Include="$(IntermediateOutputPath)packed\webview2-winforms.deflate"
                         LogicalName="VantageLite.Embedded.Microsoft.Web.WebView2.WinForms.dll" />
-      <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll"
+      <EmbeddedResource Include="$(IntermediateOutputPath)packed\webview2-loader.deflate"
                         LogicalName="VantageLite.Embedded.WebView2Loader.dll" />
     </ItemGroup>
   </Target>

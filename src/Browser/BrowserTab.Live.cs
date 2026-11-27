@@ -252,6 +252,7 @@ namespace VantageLite.Browser
                 _webView = view;
                 _core = core;
                 ConfigureCore(core);
+                AttachContentFilter(core);
                 AttachRasterizationScale(view);
                 ApplyDefaultZoom(false);
                 _isSuspended = false;

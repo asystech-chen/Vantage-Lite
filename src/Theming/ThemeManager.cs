@@ -499,6 +499,19 @@ namespace VantageLite.Theming
     /// </summary>
     internal static class AppIcon
     {
+        /// <summary>返回程序图标的新实例（每个窗体各自持有一份，避免共享句柄）。</summary>
+        public static Icon Create()
+        {
+            try
+            {
+                return Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         public static Image Create16()
         {
             try

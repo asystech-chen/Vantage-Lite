@@ -13,12 +13,18 @@
 | 文件 | 职责 | 行数 |
 |---|---|---|
 | `src/Program.cs` | 入口、单文件引导、日志初始化 | 130 |
-| `src/App/EmbeddedAssemblies.cs` | 嵌入 DLL 解析、Loader 解压 | 110 |
+| `src/App/EmbeddedAssemblies.cs` | 嵌入资源 deflate 解压、程序集与 Loader 装配 | 110 |
 | `src/App/CommandLineOptions.cs` | 命令行解析 | 155 |
 | `src/App/AppPaths.cs` | 默认路径、便携模式、日志路径 | 88 |
 | `src/App/ConsoleHelper.cs` | WinExe 附加控制台 | 41 |
 | `src/App/CrashGuard.cs` | 全局异常兜底 | 61 |
 | `src/Diagnostics/LogLevel.cs` | 日志级别枚举 | 14 |
+| `src/Filter/NativeAdblock.cs` | 过滤内核加载与 C ABI 绑定 | 380 |
+| `src/Filter/FilterRuntime.cs` | 引擎编译、缓存与热切换 | 360 |
+| `src/Filter/FilterListStore.cs` | 列表元数据与规则文件 | 300 |
+| `src/Filter/FilterListUpdater.cs` | 订阅下载（TLS / 大小上限） | 150 |
+| `src/Filter/FilterManagerForm.cs` | 规则管理对话框 | 430 |
+| `src/Browser/BrowserTab.Filter.cs` | 请求拦截与元素隐藏注入 | 150 |
 | `src/Diagnostics/Log.cs` | 线程安全日志 | 160 |
 | `src/Diagnostics/DiagnosticsInfo.cs` | OS / CLR / WebView2 版本 / 进程树内存 | 120 |
 | `src/Theming/ThemePalette.cs` | 明暗两套配色 | 80 |

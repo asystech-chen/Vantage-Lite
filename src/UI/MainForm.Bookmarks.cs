@@ -759,6 +759,12 @@ namespace VantageLite.UI
                 return;
             }
 
+            if (string.Equals(command.Cmd, "filterManage", StringComparison.OrdinalIgnoreCase))
+            {
+                ShowFilterManager();
+                return;
+            }
+
             // 记录书签页文件夹的展开状态，重绘后原样恢复。
             if (string.Equals(command.Cmd, "expanded", StringComparison.OrdinalIgnoreCase))
             {
@@ -915,6 +921,14 @@ namespace VantageLite.UI
             {
                 _settings.ShowZoomControls = command.ShowZoomControls.Value;
                 zoomModeChanged = true;
+            }
+
+            if (command.ContentFilter.HasValue && command.ContentFilter.Value != _settings.EnableContentFilter)
+            {
+                _settings.EnableContentFilter = command.ContentFilter.Value;
+                VantageLite.Filter.FilterRuntime.SetEnabled(command.ContentFilter.Value);
+                ApplyContentFilterToTabs(command.ContentFilter.Value);
+                UpdateFilterButtonState();
             }
 
             if (!string.IsNullOrWhiteSpace(command.ThemeMode))

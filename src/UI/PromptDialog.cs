@@ -151,6 +151,7 @@ namespace VantageLite.UI
         {
             using (Form form = new Form())
             {
+                form.Icon = VantageLite.Theming.AppIcon.Create();
                 form.Text = title;
                 form.AutoScaleMode = AutoScaleMode.Dpi;
                 form.AutoScaleDimensions = new SizeF(96F, 96F);
@@ -239,6 +240,7 @@ namespace VantageLite.UI
         {
             using (Form form = new Form())
             {
+                form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
                 form.Text = "Vantage Lite 诊断信息";
@@ -376,6 +378,7 @@ namespace VantageLite.UI
         {
             using (Form form = new Form())
             {
+                form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
                 form.Text = string.IsNullOrEmpty(caption) ? "Vantage Lite" : caption;
@@ -508,6 +511,7 @@ namespace VantageLite.UI
 
             using (Form form = new Form())
             {
+                form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
                 form.Text = "关于 Vantage Lite";

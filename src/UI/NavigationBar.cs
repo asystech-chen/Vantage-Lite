@@ -23,6 +23,7 @@ namespace VantageLite.UI
         public event EventHandler ReopenClosedTabRequested;
         public event EventHandler ZoomResetRequested;
         public event EventHandler<int> ZoomStepRequested;
+        public event EventHandler FilterRequested;
 
         private readonly ToolTip _toolTip;
         private GlyphButton _backButton;
@@ -33,6 +34,7 @@ namespace VantageLite.UI
         private GlyphButton _downloadButton;
         private GlyphButton _restoreButton;
         private GlyphButton _menuButton;
+        private ShieldButton _filterButton;
         private Panel _addressHost;
         private TextBox _addressBox;
         private Label _securityIcon;
@@ -40,6 +42,8 @@ namespace VantageLite.UI
         private Label _zoomOutButton;
         private Label _zoomInButton;
         private bool _showZoomControls;
+        private bool _filterActive;
+        private bool _filterAvailable;
         private double _zoomFactor = 1.0;
         private double _defaultZoomFactor = 1.0;
         private string _currentUrl;
@@ -129,7 +133,52 @@ namespace VantageLite.UI
                     buttons[i].Enabled ? palette.ButtonPressed : palette.ChromeBackground;
             }
 
+            if (_filterButton != null)
+            {
+                _filterButton.BackColor = palette.ChromeBackground;
+                _filterButton.Invalidate();
+            }
+
+            if (_bookmarkButton != null)
+            {
+                _bookmarkButton.BackColor = palette.AddressBackground;
+                _bookmarkButton.ForeColor = palette.TextSecondary;
+                _bookmarkButton.FlatAppearance.MouseOverBackColor = palette.ButtonHover;
+                _bookmarkButton.FlatAppearance.MouseDownBackColor = palette.ButtonPressed;
+            }
+
             _addressHost.Invalidate();
+        }
+
+        /// <summary>
+        /// 更新内容过滤按钮状态。available=false 表示当前页不支持（内置页/空白页）。
+        /// </summary>
+        public void SetFilterState(bool active, bool available)
+        {
+            _filterActive = active;
+            _filterAvailable = available;
+
+            if (_filterButton == null)
+            {
+                return;
+            }
+
+            _filterButton.SetState(active, available);
+
+            _toolTip.SetToolTip(_filterButton, !available
+                ? "内容过滤（当前页不可用）"
+                : (active ? "本站内容过滤已开启，点击调整" : "本站内容过滤已暂停，点击调整"));
+        }
+
+        /// <summary>工具栏过滤按钮的屏幕矩形，供浮层定位。</summary>
+        public Rectangle GetFilterButtonScreenBounds()
+        {
+            if (_filterButton == null)
+            {
+                return Rectangle.Empty;
+            }
+
+            return _filterButton.RectangleToScreen(_filterButton.ClientRectangle);
         }
 
         public void SetAddress(string url)
@@ -239,7 +288,7 @@ namespace VantageLite.UI
 
             FlowLayoutPanel rightButtons = new FlowLayoutPanel();
             rightButtons.Dock = DockStyle.Right;
-            rightButtons.Width = 144;
+            rightButtons.Width = 148;
             rightButtons.WrapContents = false;
             rightButtons.FlowDirection = FlowDirection.RightToLeft;
             rightButtons.Margin = Padding.Empty;
@@ -247,8 +296,16 @@ namespace VantageLite.UI
             _rightButtonsPanel = rightButtons;
             rightButtons.Controls.Add(_menuButton);
             rightButtons.Controls.Add(_downloadButton);
-            rightButtons.Controls.Add(_bookmarkButton);
             rightButtons.Controls.Add(_restoreButton);
+
+            _filterButton = new ShieldButton();
+            _filterButton.Width = 34;
+            _filterButton.Height = 32;
+            _filterButton.Margin = new Padding(0, 0, 2, 0);
+            _filterButton.BackColor = ThemeManager.Current.ChromeBackground;
+            _filterButton.Clicked += delegate { Raise(FilterRequested); };
+            _toolTip.SetToolTip(_filterButton, "内容过滤");
+            rightButtons.Controls.Add(_filterButton);
 
             _addressBox = new TextBox();
             _addressBox.BorderStyle = BorderStyle.None;
@@ -276,6 +333,13 @@ namespace VantageLite.UI
             _addressHost.Paint += AddressHost_Paint;
             _addressHost.Resize += delegate { _addressHost.Invalidate(); };
             _addressHost.Controls.Add(_addressBox);
+
+            // 收藏按钮放进地址栏右端（主流浏览器位置），节省工具栏空间。
+            _addressHost.Controls.Add(_bookmarkButton);
+            _bookmarkButton.BackColor = ThemeManager.Current.AddressBackground;
+            _bookmarkButton.FlatAppearance.MouseOverBackColor = ThemeManager.Current.ButtonHover;
+            _bookmarkButton.FlatAppearance.MouseDownBackColor = ThemeManager.Current.ButtonPressed;
+            _bookmarkButton.Font = IconFont.CreatePx(14f);
 
             _securityIcon = new Label();
             _securityIcon.AutoSize = false;
@@ -373,7 +437,7 @@ namespace VantageLite.UI
 
             if (_rightButtonsPanel != null)
             {
-                _rightButtonsPanel.Width = WindowChrome.Scale(this, 108);
+                _rightButtonsPanel.Width = WindowChrome.Scale(this, 148);
             }
 
             if (_addressHost != null)
@@ -386,7 +450,7 @@ namespace VantageLite.UI
                 LayoutAddressBox();
             }
 
-            Button[] navButtons = { _backButton, _forwardButton, _reloadButton, _homeButton, _bookmarkButton, _downloadButton, _menuButton };
+            Button[] navButtons = { _backButton, _forwardButton, _reloadButton, _homeButton, _downloadButton, _menuButton, _restoreButton };
             for (int i = 0; i < navButtons.Length; i++)
             {
                 if (navButtons[i] == null)
@@ -399,6 +463,14 @@ namespace VantageLite.UI
                 navButtons[i].Margin = new Padding(0, 0, WindowChrome.Scale(this, 2), 0);
             }
 
+            if (_filterButton != null)
+            {
+                _filterButton.Width = WindowChrome.Scale(this, 34);
+                _filterButton.Height = WindowChrome.Scale(this, 32);
+                _filterButton.Margin = new Padding(0, 0, WindowChrome.Scale(this, 2), 0);
+            }
+
+            LayoutAddressBox();
             Invalidate();
         }
 
@@ -478,12 +550,23 @@ namespace VantageLite.UI
                 right += zoomWidth + WindowChrome.Scale(this, 4);
             }
 
+            int starWidth = WindowChrome.Scale(this, 24);
+            right += starWidth + WindowChrome.Scale(this, 2);
+
             int width = Math.Max(0, _addressHost.ClientSize.Width - left - right);
             _addressBox.SetBounds(left, y, width, boxHeight);
 
+            if (_bookmarkButton != null)
+            {
+                _bookmarkButton.SetBounds(
+                    _addressHost.ClientSize.Width - _addressHost.Padding.Right - starWidth,
+                    y, starWidth, boxHeight);
+            }
+
             if (zoomWidth > 0)
             {
-                int zoomX = _addressHost.ClientSize.Width - _addressHost.Padding.Right - zoomWidth;
+                int zoomX = _addressHost.ClientSize.Width - _addressHost.Padding.Right - starWidth -
+                            WindowChrome.Scale(this, 2) - zoomWidth;
 
                 if (_showZoomControls)
                 {

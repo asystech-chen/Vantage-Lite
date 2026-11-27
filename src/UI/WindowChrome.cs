@@ -1,4 +1,5 @@
 using System;
+using Microsoft.Win32;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -49,6 +50,48 @@ namespace VantageLite.UI
         private static double _scaleFactor = 1.0;
         private static double _dpiScale = 1.0;
         private static bool _hasRasterizationScale;
+        private static double _textScale = -1.0;
+
+        /// <summary>
+        /// Windows「放大文本」比例（100% = 1.0）。WebView2 的 RasterizationScale 包含这个系数，
+        /// 但它在 WebView2 建好后才能取到；窗口显示前先用它把首帧缩放算对，避免先渲染再跳。
+        /// </summary>
+        public static double TextScale
+        {
+            get
+            {
+                if (_textScale < 0)
+                {
+                    _textScale = ReadSystemTextScale();
+                }
+
+                return _textScale;
+            }
+        }
+
+        private static double ReadSystemTextScale()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Accessibility"))
+                {
+                    object value = key == null ? null : key.GetValue("TextScaleFactor");
+                    if (value is int)
+                    {
+                        int percent = (int)value;
+                        if (percent >= 100 && percent <= 225)
+                        {
+                            return percent / 100.0;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return 1.0;
+        }
 
         /// <summary>缩放系数变化时触发；宿主窗口据此重排所有控件。</summary>
         public static event EventHandler ScaleChanged;
@@ -96,8 +139,10 @@ namespace VantageLite.UI
 
             if (!_hasRasterizationScale)
             {
-                GlobalDpi = dpi;
-                ApplyScale(_dpiScale);
+                // 首帧就按「显示器 DPI × 文本缩放」算，和稍后 WebView2 上报的值一致，避免跳动。
+                double initial = _dpiScale * TextScale;
+                GlobalDpi = (int)Math.Round(96.0 * initial);
+                ApplyScale(initial);
             }
         }
 

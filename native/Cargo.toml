@@ -1,0 +1,24 @@
+[package]
+name = "vantage_adblock"
+version = "0.1.0"
+edition = "2021"
+license = "MPL-2.0"
+description = "Vantage Lite 内容过滤内核（adblock-rust C ABI 封装）"
+
+[lib]
+name = "vantage_adblock"
+crate-type = ["cdylib"]
+
+[dependencies]
+# 固定版本：升级前需重新验证 C ABI 与规则语法行为。
+# 未启用 embedded-domain-resolver：改用本仓库的轻量解析器，省掉约 650KB 公共后缀表。
+adblock = { version = "=0.13.6", default-features = false, features = [
+    "full-regex-handling",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = true

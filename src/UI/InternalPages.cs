@@ -689,6 +689,16 @@ namespace VantageLite.UI
             body.Append("<span class=\"hint\">支持 Chrome、Edge、Brave、Vivaldi、Opera、Firefox、Vantage 等；也可从 HTML 或 .url 文件导入</span>");
             body.Append("</div></section>");
 
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>内容过滤</h2>")
+                .Append("<p>规则由你提供，程序不内置规则</p></div><div class=\"card-body\">");
+            body.Append("<label class=\"check\"><input id=\"contentFilter\" type=\"checkbox\"")
+                .Append(settings.EnableContentFilter ? " checked" : string.Empty)
+                .Append("> 启用内容过滤</label>");
+            body.Append("<span class=\"hint\">示例仅演示语法，正式规则请自行导入或订阅</span>");
+            body.Append("<div class=\"button-row\"><button onclick=\"manageFilters()\">管理规则…</button></div>");
+            
+            body.Append("</div></section>");
+
             body.Append("<section class=\"card\"><div class=\"card-head\"><h2>性能</h2>")
                 .Append("<p>控制后台标签占用的内存</p></div><div class=\"card-body\">");
             AppendNumberRow(body, "maxTabs", "最大存活标签页", settings.MaxLiveTabs, 1, 50,
@@ -769,6 +779,7 @@ namespace VantageLite.UI
                 + "if(label){label.textContent=ZOOM_STEPS[i]+'%';}saveSettings();}");
             body.Append("function pickDownloadDir(){post({cmd:'pickDownloadDir'});}");
             body.Append("function importBookmarks(){post({cmd:'importBookmarks'});}");
+            body.Append("function manageFilters(){post({cmd:'filterManage'});}");
             body.Append("var saveTimer=null;"
                 + "function scheduleSave(){if(saveTimer){clearTimeout(saveTimer);}saveTimer=setTimeout(saveSettings,300);}");
             body.Append("(function(){var els=document.querySelectorAll('.settings input,.settings select');"
@@ -806,7 +817,7 @@ namespace VantageLite.UI
                 + "var engines=[];var rows=document.querySelectorAll('#customEngines .engine-row');"
                 + "for(var i=0;i<rows.length;i++){var n=rows[i].querySelector('.ce-name').value.trim();"
                 + "var u=rows[i].querySelector('.ce-url').value.trim();if(n&&u){engines.push({name:n,url:u});}}"
-                + "post({cmd:'settings',homeMode:homeMode,home:home,customEngines:engines,maxTabs:maxTabs,suspendSeconds:suspend,discardMinutes:discard,search:search,theme:themeMode,clearOnExit:clearOnExit,restoreSession:restoreSession,newTabMode:newTabMode,newTabUrl:newTabUrl,newTabShortcuts:ntShortcuts,bookmarksBar:bar,downloadDir:downloadDir,tabDoubleClickClose:tabDblClose,tabMiddleClickClose:tabMidClose,pinnedTabs:pinnedTabs,defaultZoom:defaultZoom,showZoomControls:showZoomControls});"
+                + "post({cmd:'settings',homeMode:homeMode,home:home,customEngines:engines,maxTabs:maxTabs,suspendSeconds:suspend,discardMinutes:discard,search:search,theme:themeMode,clearOnExit:clearOnExit,restoreSession:restoreSession,newTabMode:newTabMode,newTabUrl:newTabUrl,newTabShortcuts:ntShortcuts,bookmarksBar:bar,downloadDir:downloadDir,tabDoubleClickClose:tabDblClose,tabMiddleClickClose:tabMidClose,pinnedTabs:pinnedTabs,defaultZoom:defaultZoom,showZoomControls:showZoomControls,contentFilter:document.getElementById('contentFilter').checked});"
                 + "}");
             body.Append("if(window.chrome&&window.chrome.webview){"
                 + "window.chrome.webview.addEventListener('message',function(e){"

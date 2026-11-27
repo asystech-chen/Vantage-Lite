@@ -6,8 +6,8 @@ Windows 极简浏览器外壳，基于 **WebView2 (Edge Chromium)**。
 
 - 目标：启动即用、无账号、无同步、无推荐、无后台服务
 - 非目标：扩展、密码管理、与 Vantage (Firefox) 配置兼容
-- 当前版本：0.22.0
-- 已实现：多标签、后台挂起/丢弃、书签与历史、书签栏拖拽、下载管理、会话恢复、隐私浏览模式、单文件 exe、明暗主题、自绘标题栏（标签栏并入）、高 DPI 适配、地址栏加密状态与 www/http 自动补全、内置页
+- 当前版本：0.24.0
+- 已实现：多标签、后台挂起/丢弃、书签与历史、书签栏拖拽、下载管理、会话恢复、隐私浏览模式、内容过滤（规则由用户提供）、单文件 exe、明暗主题、自绘标题栏（标签栏并入）、高 DPI 适配、地址栏加密状态与 www/http 自动补全、内置页
 
 ## 构建
 
@@ -23,7 +23,11 @@ build.cmd
 bin\Release\net48\VantageLite.exe
 ```
 
-WebView2 的托管 DLL 和 x64 Loader 已嵌入 exe，**分发只需要这一个文件**。
+WebView2 的托管 DLL、x64 Loader 与内容过滤内核都以 deflate 压缩后嵌入 exe，**分发只需要这一个文件**。
+
+内容过滤内核（`native/`，Rust + adblock-rust）的编译产物已提交为
+`native/prebuilt/vantage_adblock.dll.deflate`；构建机不需要安装 Rust。
+如需重新生成，运行 `scripts/build-adblock.sh`（需要 rustup 与 x86_64-pc-windows-gnu target）。
 运行时会在 exe 同目录创建 `UserData\`、`data\` 和 `Logs\`。建议把程序放在空目录中使用，避免生成的文件与目录里其他内容混在一起。
 
 ## 运行
@@ -112,7 +116,8 @@ VantageLite.exe --user-data-dir=D:\tmp\vl-profile --url=https://asystech.cn
 - 下载：弹出式下载面板（`Ctrl+J`）+ `about:downloads`，暂停/继续/取消/重试/打开文件/目录，复制链接、打开来源页、删除磁盘文件、完成角标，历史持久化
 - 会话恢复：启动时恢复上次标签（默认关闭，与「关闭时清空」互斥）
 - 新标签页：`about:newtab`（logo + wordmark + 搜索框，可选书签快捷入口），可切换内置页/空白页/当前主页/自定义网址
-- 设置：`about:preferences`（启动页、新标签页、主题、最大存活标签、挂起/销毁等待、搜索引擎、书签栏、下载目录、隐私清理）
+- 内容过滤：`about:preferences` → 「内容过滤」。内核为 adblock-rust，支持 ABP/uBO 语法与 Hosts 格式；规则全部由用户导入、手写或订阅，**程序不内置任何有效规则**，示例列表仅演示语法且默认关闭。多个列表可分别开关，编译结果缓存到 `data/adblock/engine.dat`
+- 设置：`about:preferences`（启动页、新标签页、主题、最大存活标签、挂起/销毁等待、搜索引擎、书签栏、下载目录、隐私清理、内容过滤）
 - 关于：自绘对话框，logo 来自 `Resources/vantage-logo.svg`，跟随 Windows 文本大小
 - 外观：自绘标题栏、跟随系统明暗主题、内置页与原生菜单同步切换
 - 图标：页面 favicon、书签栏图标、Windows 系统文件夹图标（`SHGetFileInfo`）
@@ -135,6 +140,8 @@ VantageLite.exe --user-data-dir=D:\tmp\vl-profile --url=https://asystech.cn
 ## 已知限制
 
 - 无扩展、无自动更新、无密码管理
+- 内容过滤默认关闭且不含规则；不提供规则源推荐。procedural 过滤规则（uBO 的 `:has-text()` 等）暂不支持，只应用标准 CSS 选择器与 scriptlet
+- 内容过滤对 WebView2 中部分 Service Worker 请求可能不生效
 - 未签名，首次运行可能触发 SmartScreen
 - 脏表单检测只覆盖顶层文档的 `input/change`，跨域 iframe 和复杂 SPA 可能漏判
 - “轻量”指安装包体积、零运行时安装和启动速度；WebView2 的内存占用与 Edge 同量级
@@ -146,10 +153,12 @@ src/App          命令行、路径、异常保护、单文件装配
 src/Diagnostics  日志、环境信息、内存基线
 src/Browser      URL、WebView2 环境、标签生命周期
 src/Downloads    下载记录与管理
+src/Filter       内容过滤：内核互操作、列表管理、订阅下载、运行时
 src/Storage      JSON 存储（书签/历史/设置/窗口状态/会话）
 src/Theming      明暗配色、主题检测、图标字体
 src/UI           窗口、标题栏、导航条、标签条、内置页
-Resources        图标与 logo（ico/svg/png）
+Resources        图标与 logo（ico/svg/png）、示例规则
+native/          内容过滤内核（Rust + adblock-rust）与预编译产物
 docs/            架构、构建、日志说明
 ```
 

@@ -21,6 +21,7 @@ namespace VantageLite.UI
             SelectedSources = new List<BookmarkSources.Source>();
 
             Text = "导入书签";
+            Icon = AppIcon.Create();
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
             StartPosition = FormStartPosition.CenterParent;

@@ -1,13 +1,14 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using System.Reflection;
 
 namespace VantageLite.App
 {
     /// <summary>
-    /// 单文件支持：把 WebView2 的托管 DLL 从嵌入资源加载进来，并解压原生 Loader。
+    /// 单文件支持：把 WebView2 的托管 DLL 与过滤内核从嵌入资源加载进来，并解压原生 Loader。
     /// 依赖：无（不能引用 WebView2 类型，否则会在安装解析器之前触发加载）。
-    /// 改动注意：Initialize 必须是 Main 的第一条语句。
+    /// 改动注意：资源一律以 deflate 压缩存放；Initialize 必须是 Main 的第一条语句。
     /// </summary>
     public static class EmbeddedAssemblies
     {
@@ -21,6 +22,34 @@ namespace VantageLite.App
         {
             AppDomain.CurrentDomain.AssemblyResolve += ResolveAssembly;
             LoaderDirectory = ExtractLoader();
+        }
+
+        /// <summary>
+        /// 读取并解压一个 deflate 嵌入资源；不存在或损坏时返回 null。
+        /// </summary>
+        internal static byte[] ReadResource(string resourceName)
+        {
+            try
+            {
+                using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
+                {
+                    if (stream == null)
+                    {
+                        return null;
+                    }
+
+                    using (DeflateStream deflate = new DeflateStream(stream, CompressionMode.Decompress))
+                    using (MemoryStream buffer = new MemoryStream())
+                    {
+                        deflate.CopyTo(buffer);
+                        return buffer.ToArray();
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         private static Assembly ResolveAssembly(object sender, ResolveEventArgs args)
@@ -42,27 +71,8 @@ namespace VantageLite.App
 
         private static Assembly LoadAssembly(string resourceName)
         {
-            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
-            {
-                if (stream == null)
-                {
-                    return null;
-                }
-
-                byte[] buffer = new byte[stream.Length];
-                int offset = 0;
-                while (offset < buffer.Length)
-                {
-                    int read = stream.Read(buffer, offset, buffer.Length - offset);
-                    if (read <= 0)
-                    {
-                        break;
-                    }
-                    offset += read;
-                }
-
-                return Assembly.Load(buffer);
-            }
+            byte[] data = ReadResource(resourceName);
+            return data == null || data.Length == 0 ? null : Assembly.Load(data);
         }
 
         /// <summary>
@@ -79,19 +89,13 @@ namespace VantageLite.App
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, "WebView2Loader.dll");
 
-            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(LoaderResource))
+            byte[] data = ReadResource(LoaderResource);
+            if (data == null || data.Length == 0)
             {
-                if (stream == null)
-                {
-                    throw new InvalidOperationException("WebView2Loader.dll 未嵌入到程序中。");
-                }
-
-                using (FileStream file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    stream.CopyTo(file);
-                }
+                throw new InvalidOperationException("WebView2Loader.dll 未嵌入到程序中。");
             }
 
+            File.WriteAllBytes(path, data);
             return dir;
         }
     }

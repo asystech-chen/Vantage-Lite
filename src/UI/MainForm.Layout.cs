@@ -87,6 +87,7 @@ namespace VantageLite.UI
             _navigationBar.BookmarkRequested += delegate { ToggleBookmark(); };
             _navigationBar.DownloadsRequested += delegate { ToggleDownloadsPanel(); };
             _navigationBar.MenuRequested += delegate { ShowMainMenu(); };
+            _navigationBar.FilterRequested += delegate { ShowFilterPopup(); };
             _navigationBar.ReopenClosedTabRequested += delegate { ReopenClosedTab(); };
             _navigationBar.ZoomResetRequested += delegate { ResetActiveTabZoom(); };
             _navigationBar.ZoomStepRequested += delegate(object sender, int direction) { StepActiveTabZoom(direction); };

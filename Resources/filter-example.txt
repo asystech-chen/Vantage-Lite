@@ -1,0 +1,23 @@
+! Vantage Lite 示例规则 —— 仅演示语法，默认关闭，且不会影响任何真实站点。
+!
+! 下面用到的 example.com / example.org 是 RFC 2606 保留域名。
+!
+! 1) 网络拦截：||域名^ 表示拦截该域名及其子域名的请求
+||ads.example.com^
+||tracker.example.org^
+!
+! 2) 只拦第三方：$third-party
+||cdn.example.org^$third-party
+!
+! 3) 元素隐藏：域名##选择器
+example.com##.ad-banner
+example.com###promo-box
+!
+! 4) 例外规则：@@ 开头的规则表示放行
+@@||ads.example.com/allowed^
+!
+! 5) 如果想用 Hosts 格式，请单独新建列表，格式为：
+!    0.0.0.0 ads.example.net
+!
+! 真正使用时，请自行准备规则文件后「导入文件」，或添加订阅地址。
+! Vantage Lite 不内置、不推荐、不分发任何规则源。

@@ -93,5 +93,8 @@ namespace VantageLite.Storage
 
         [DataMember(Name = "showZoomControls", Order = 28, EmitDefaultValue = false)]
         public bool? ShowZoomControls { get; set; }
+
+        [DataMember(Name = "contentFilter", Order = 29, EmitDefaultValue = false)]
+        public bool? ContentFilter { get; set; }
     }
 }

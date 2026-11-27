@@ -12,12 +12,14 @@ namespace VantageLite.UI
         private void UpdateFromActiveTab()
         {
             BrowserTab tab = ActiveTab;
+            CloseFilterPopup();
 
             if (tab == null)
             {
                 Text = "Vantage Lite";
                 _navigationBar.SetAddress(string.Empty);
                 _navigationBar.SetNavigationState(false, false);
+                UpdateFilterButtonState();
                 UpdateWindowTitle();
                 return;
             }
@@ -25,6 +27,7 @@ namespace VantageLite.UI
             _navigationBar.SetAddress(tab.Url);
             _navigationBar.SetNavigationState(tab.CanGoBack, tab.CanGoForward);
             UpdateBookmarkState();
+            UpdateFilterButtonState();
             UpdateWindowTitle();
         }
 

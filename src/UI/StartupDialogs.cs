@@ -53,6 +53,7 @@ namespace VantageLite.UI
             using (Font font = ThemeFonts.Ui((float)(9.5 * textScale)))
             using (Form form = new Form())
             {
+                form.Icon = VantageLite.Theming.AppIcon.Create();
                 ThemePalette palette = ThemeManager.Current;
 
                 form.Text = title;

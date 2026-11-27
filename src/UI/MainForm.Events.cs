@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using VantageLite.Browser;
+using VantageLite.Filter;
 using VantageLite.Diagnostics;
 
 namespace VantageLite.UI
@@ -512,6 +513,21 @@ namespace VantageLite.UI
             if (!ReferenceEquals(sender, _tabManager))
             {
                 return;
+            }
+
+            UpdateFilterButtonState();
+
+            if (e != null && !string.IsNullOrEmpty(e.Url))
+            {
+                if (_filterPopup != null && !_filterPopup.IsDisposed &&
+                    !string.Equals(_filterPopup.SiteKey, FilterRuntime.SiteKey(e.Url), StringComparison.OrdinalIgnoreCase))
+                {
+                    CloseFilterPopup();
+                }
+                else if (_filterPopup != null && !_filterPopup.IsDisposed)
+                {
+                    _filterPopup.RefreshState();
+                }
             }
 
             // 隐私工作区的访问不写入历史。

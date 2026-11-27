@@ -102,6 +102,10 @@ namespace VantageLite.Storage
         [DataMember(Name = "showZoomControls", Order = 21)]
         public bool ShowZoomControls { get; set; }
 
+        /// <summary>内容过滤总开关；默认关闭，规则由用户自行导入。</summary>
+        [DataMember(Name = "contentFilter", Order = 22)]
+        public bool EnableContentFilter { get; set; }
+
         [OnDeserializing]
         private void OnDeserializing(StreamingContext context)
         {
@@ -123,6 +127,7 @@ namespace VantageLite.Storage
             PinnedTabs = true;
             DefaultZoomPercent = DefaultZoomPercentValue;
             ShowZoomControls = false;
+            EnableContentFilter = false;
             // HomeMode 故意不填：旧配置由 MainForm 按 HomeUrl 推断。
         }
 

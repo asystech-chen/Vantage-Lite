@@ -205,5 +205,10 @@
   "import.skippedDup": ", skipped {0} duplicates",
   "import.skippedInvalid": ", skipped {0} invalid",
   "privacy.banner": "Private browsing · history, cookies, cache and downloads are not saved",
-  "privacy.exit": "Exit and clear"
+  "privacy.exit": "Exit and clear",
+  "about.versionLabel": "Version",
+  "about.dataDir": "Data folder",
+  "about.positioning": "Positioning",
+  "about.taglineShort": "A lightweight, controllable Windows browser",
+  "about.diagHint": "Menu → Diagnostics, or type about:diag in the address bar"
 }

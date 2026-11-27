@@ -205,5 +205,10 @@
   "import.skippedDup": "，略過重複 {0} 條",
   "import.skippedInvalid": "，略過無效 {0} 條",
   "privacy.banner": "隱私瀏覽模式 · 不儲存歷史、Cookie、快取與下載記錄",
-  "privacy.exit": "結束並清除"
+  "privacy.exit": "結束並清除",
+  "about.versionLabel": "版本",
+  "about.dataDir": "資料目錄",
+  "about.positioning": "定位",
+  "about.taglineShort": "輕量、可控的 Windows 瀏覽器",
+  "about.diagHint": "選單 → 診斷資訊，或在網址列輸入 about:diag"
 }

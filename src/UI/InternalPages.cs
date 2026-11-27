@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using VantageLite.App;
 using VantageLite.Browser;
 using VantageLite.Downloads;
 using VantageLite.Storage;
+using VantageLite.Localization;
 using VantageLite.Theming;
 
 namespace VantageLite.UI
@@ -863,14 +865,14 @@ namespace VantageLite.UI
         {
             StringBuilder body = new StringBuilder();
             body.Append("<div class=\"about\">");
-            AppendLine(body, "版本", string.IsNullOrEmpty(version) ? "unknown" : version);
-            AppendLine(body, "WebView2 Runtime", string.IsNullOrEmpty(runtime) ? "未检测到" : runtime);
-            AppendLine(body, "数据目录", AppPaths.DataDirectory);
-            AppendLine(body, "定位", "轻量、可控的 Windows 浏览器");
-            AppendLine(body, "诊断信息", "菜单 → 诊断信息，或在地址栏输入 about:diag");
+            AppendLine(body, "{{about.versionLabel}}", string.IsNullOrEmpty(version) ? "unknown" : version);
+            AppendLine(body, "WebView2 Runtime", string.IsNullOrEmpty(runtime) ? "{{msg.notDetected}}" : runtime);
+            AppendLine(body, "{{about.dataDir}}", AppPaths.DataDirectory);
+            AppendLine(body, "{{about.positioning}}", "{{about.taglineShort}}");
+            AppendLine(body, "{{about.diagnostics}}", "{{about.diagHint}}");
             body.Append("</div>");
 
-            return Page("关于 Vantage Lite", "Vantage Lite", body.ToString());
+            return Page("{{about.title}}", "Vantage Lite", body.ToString());
         }
 
         private static void AppendLine(StringBuilder sb, string name, string value)
@@ -1408,12 +1410,31 @@ snapshotTree();
             return Page(title, subtitle, body, false);
         }
 
+        // 页面模板占位符：{{key}}。只替换语言包里存在的键，避免误伤用户数据。
+        private static readonly Regex TokenPattern =
+            new Regex(@"\{\{([A-Za-z0-9_.]+)\}\}", RegexOptions.Compiled);
+
+        private static string Localize(string html)
+        {
+            if (string.IsNullOrEmpty(html) || html.IndexOf("{{", StringComparison.Ordinal) < 0)
+            {
+                return html;
+            }
+
+            return TokenPattern.Replace(html, delegate(Match match)
+            {
+                string key = match.Groups[1].Value;
+                string value = Loc.T(key);
+                return string.Equals(value, key, StringComparison.Ordinal) ? match.Value : value;
+            });
+        }
+
         private static string Page(string title, string subtitle, string body, bool hideHeader)
         {
             bool dark = ThemeManager.IsDark;
             ThemePalette palette = ThemeManager.Current;
 
-            return "<!doctype html><html><head><meta charset=\"utf-8\"><base target=\"_blank\">"
+            return Localize("<!doctype html><html><head><meta charset=\"utf-8\"><base target=\"_blank\">"
                 + "<title>" + Escape(title) + "</title><style>"
                 + ":root{color-scheme:" + (dark ? "dark" : "light")
                 + ";--bg:" + Hex(palette.WebViewBackground)
@@ -1550,7 +1571,7 @@ snapshotTree();
                 + (hideHeader
                     ? string.Empty
                     : "<h1>" + Escape(title) + "</h1><div class=\"sub\">" + Escape(subtitle) + "</div>")
-                + body + "</div></body></html>";
+                + body + "</div></body></html>");
         }
 
         /// <summary>

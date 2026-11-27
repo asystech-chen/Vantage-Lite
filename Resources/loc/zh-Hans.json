@@ -205,5 +205,10 @@
   "import.skippedDup": "，跳过重复 {0} 条",
   "import.skippedInvalid": "，跳过无效 {0} 条",
   "privacy.banner": "隐私浏览模式 · 不保存历史、Cookie、缓存和下载记录",
-  "privacy.exit": "退出并清除"
+  "privacy.exit": "退出并清除",
+  "about.versionLabel": "版本",
+  "about.dataDir": "数据目录",
+  "about.positioning": "定位",
+  "about.taglineShort": "轻量、可控的 Windows 浏览器",
+  "about.diagHint": "菜单 → 诊断信息，或在地址栏输入 about:diag"
 }

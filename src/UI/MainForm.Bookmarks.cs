@@ -26,6 +26,7 @@ namespace VantageLite.UI
         private const string BookmarksAddress = "about:bookmarks";
         private const string AboutAddress = "about:about";
         private const string PreferencesAddress = "about:preferences";
+        private const string PasswordAddress = "about:passwords";
 
         // 消息过滤器和页面脚本可能同时触发同一个快捷键，做一次短去抖。
         private DateTime _lastBookmarkToggleUtc;
@@ -130,6 +131,13 @@ namespace VantageLite.UI
             if (string.Equals(address, PreferencesAddress, StringComparison.OrdinalIgnoreCase))
             {
                 return InternalPages.Preferences(_settings);
+            }
+
+            if (string.Equals(address, PasswordAddress, StringComparison.OrdinalIgnoreCase))
+            {
+                string status = _pendingPasswordsStatus;
+                _pendingPasswordsStatus = null;
+                return InternalPages.Passwords(_passwords, status);
             }
 
             if (string.Equals(address, BookmarksAddress, StringComparison.OrdinalIgnoreCase))
@@ -614,6 +622,32 @@ namespace VantageLite.UI
             CreateNewTab();
         }
 
+        private void TabManager_DetailedMessage(object sender, TabMessageEventArgs e)
+        {
+            if (e == null || e.Tab == null || _tabManager == null)
+            {
+                return;
+            }
+
+            bool owned = false;
+
+            for (int i = 0; i < _tabManager.Tabs.Count; i++)
+            {
+                if (ReferenceEquals(_tabManager.Tabs[i], e.Tab))
+                {
+                    owned = true;
+                    break;
+                }
+            }
+
+            if (!owned)
+            {
+                return;
+            }
+
+            TryHandlePasswordMessage(e.Tab, e.Source, e.Text);
+        }
+
         private async void TabManager_WebMessage(object sender, string message)
         {
             if (!ReferenceEquals(sender, _tabManager))
@@ -624,6 +658,12 @@ namespace VantageLite.UI
             if (message != null && message.IndexOf("dismissMenus", StringComparison.Ordinal) >= 0)
             {
                 MenuPositioner.CloseOpenMenus();
+                return;
+            }
+
+            // 密码消息由 TabManager_DetailedMessage 处理，这里不按书签命令解析。
+            if (message != null && message.IndexOf("\"cmd\":\"pwd", StringComparison.Ordinal) >= 0)
+            {
                 return;
             }
 
@@ -763,6 +803,12 @@ namespace VantageLite.UI
             if (string.Equals(command.Cmd, "filterManage", StringComparison.OrdinalIgnoreCase))
             {
                 ShowFilterManager();
+                return;
+            }
+
+            if (string.Equals(command.Cmd, "passwordManage", StringComparison.OrdinalIgnoreCase))
+            {
+                OpenInternalPage(PasswordAddress);
                 return;
             }
 
@@ -930,6 +976,16 @@ namespace VantageLite.UI
                 _settings.Language = command.Language.Trim();
                 VantageLite.Localization.Loc.Initialize(_settings.Language);
                 PostStatus(VantageLite.Localization.Loc.T("settings.language.restart"));
+            }
+
+            if (command.SavePasswords.HasValue && command.SavePasswords.Value != _settings.SavePasswords)
+            {
+                _settings.SavePasswords = command.SavePasswords.Value;
+
+                if (_normalTabManager != null)
+                {
+                    _normalTabManager.SetPasswordAutofillEnabled(_settings.SavePasswords);
+                }
             }
 
             if (command.ContentFilter.HasValue && command.ContentFilter.Value != _settings.EnableContentFilter)
@@ -1415,6 +1471,11 @@ namespace VantageLite.UI
                 return PreferencesAddress;
             }
 
+            if (value == PasswordAddress || value == "vantage:passwords")
+            {
+                return PasswordAddress;
+            }
+
             return null;
         }
 
@@ -1450,6 +1511,7 @@ namespace VantageLite.UI
             menu.Items.Add(AddMenuItem(Loc.T("menu.history"), delegate { OpenInternalPage(HistoryAddress); }));
             menu.Items.Add(AddMenuItem(Loc.T("menu.downloads"), delegate { ToggleDownloadsPanel(); }));
             menu.Items.Add(AddMenuItem(Loc.T("menu.bookmarks"), delegate { ShowBookmarkManager(); }));
+            menu.Items.Add(AddMenuItem(Loc.T("menu.passwords"), delegate { OpenInternalPage(PasswordAddress); }));
             menu.Items.Add(AddMenuItem(Loc.T("menu.importBookmarks"), delegate { ImportBookmarks(); }));
             menu.Items.Add(AddMenuItem(
                 Loc.T(_bookmarksBar.Visible ? "menu.hideBookmarksBar" : "menu.showBookmarksBar"),

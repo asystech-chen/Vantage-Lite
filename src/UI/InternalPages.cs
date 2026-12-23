@@ -708,6 +708,15 @@ namespace VantageLite.UI
             
             body.Append("</div></section>");
 
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.passwords.title}}</h2>")
+                .Append("<p>{{settings.passwords.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<label class=\"check\"><input id=\"savePasswords\" type=\"checkbox\"")
+                .Append(settings.SavePasswords ? " checked" : string.Empty)
+                .Append("> {{settings.passwords.enable}}</label>");
+            body.Append("<span class=\"hint\">{{settings.passwords.hint}}</span>");
+            body.Append("<div class=\"button-row\"><button onclick=\"managePasswords()\">{{settings.passwords.manage}}</button></div>");
+            body.Append("</div></section>");
+
             body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{settings.performance.title}}</h2>")
                 .Append("<p>{{settings.performance.desc}}</p></div><div class=\"card-body\">");
             AppendNumberRow(body, "maxTabs", "{{settings.maxTabs}}", settings.MaxLiveTabs, 1, 50,
@@ -789,6 +798,7 @@ namespace VantageLite.UI
             body.Append("function pickDownloadDir(){post({cmd:'pickDownloadDir'});}");
             body.Append("function importBookmarks(){post({cmd:'importBookmarks'});}");
             body.Append("function manageFilters(){post({cmd:'filterManage'});}");
+            body.Append("function managePasswords(){post({cmd:'passwordManage'});}");
             body.Append("var saveTimer=null;"
                 + "function scheduleSave(){if(saveTimer){clearTimeout(saveTimer);}saveTimer=setTimeout(saveSettings,300);}");
             body.Append("(function(){var els=document.querySelectorAll('.settings input,.settings select');"
@@ -827,7 +837,7 @@ namespace VantageLite.UI
                 + "var engines=[];var rows=document.querySelectorAll('#customEngines .engine-row');"
                 + "for(var i=0;i<rows.length;i++){var n=rows[i].querySelector('.ce-name').value.trim();"
                 + "var u=rows[i].querySelector('.ce-url').value.trim();if(n&&u){engines.push({name:n,url:u});}}"
-                + "post({cmd:'settings',homeMode:homeMode,home:home,customEngines:engines,maxTabs:maxTabs,suspendSeconds:suspend,discardMinutes:discard,search:search,theme:themeMode,clearOnExit:clearOnExit,restoreSession:restoreSession,newTabMode:newTabMode,newTabUrl:newTabUrl,newTabShortcuts:ntShortcuts,bookmarksBar:bar,downloadDir:downloadDir,tabDoubleClickClose:tabDblClose,tabMiddleClickClose:tabMidClose,pinnedTabs:pinnedTabs,defaultZoom:defaultZoom,showZoomControls:showZoomControls,contentFilter:document.getElementById('contentFilter').checked,language:language});"
+                + "post({cmd:'settings',homeMode:homeMode,home:home,customEngines:engines,maxTabs:maxTabs,suspendSeconds:suspend,discardMinutes:discard,search:search,theme:themeMode,clearOnExit:clearOnExit,restoreSession:restoreSession,newTabMode:newTabMode,newTabUrl:newTabUrl,newTabShortcuts:ntShortcuts,bookmarksBar:bar,downloadDir:downloadDir,tabDoubleClickClose:tabDblClose,tabMiddleClickClose:tabMidClose,pinnedTabs:pinnedTabs,defaultZoom:defaultZoom,showZoomControls:showZoomControls,contentFilter:document.getElementById('contentFilter').checked,language:language,passwords:document.getElementById('savePasswords').checked});"
                 + "}");
             body.Append("if(window.chrome&&window.chrome.webview){"
                 + "window.chrome.webview.addEventListener('message',function(e){"
@@ -838,6 +848,121 @@ namespace VantageLite.UI
             body.Append("</script>");
 
             return Page("{{settings.title}}", "{{settings.subtitle}}", body.ToString());
+        }
+
+        /// <summary>
+        /// 密码管理页：列表（显示/复制/删除）、主密码状态；锁定状态给出解锁入口。
+        /// 依赖：PasswordStore。改动注意：密码只在本页面展示，复制经宿主写入剪贴板。
+        /// </summary>
+        public static string Passwords(PasswordStore store, string status = null)
+        {
+            StringBuilder body = new StringBuilder();
+            bool locked = store != null && store.IsLocked;
+
+            body.Append("<div class=\"settings\">");
+
+            if (!string.IsNullOrEmpty(status))
+            {
+                body.Append("<div class=\"hint\" style=\"margin-bottom:12px\">").Append(Escape(status)).Append("</div>");
+            }
+
+            if (locked)
+            {
+                body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{passwords.locked.title}}</h2>")
+                    .Append("<p>{{passwords.locked.desc}}</p></div><div class=\"card-body\">");
+
+                if (!store.HasMasterPassword)
+                {
+                    body.Append("<span class=\"hint\">{{passwords.locked.nomaster}}</span>");
+                }
+                else
+                {
+                    body.Append("<div class=\"button-row\"><button class=\"primary\" onclick=\"post({cmd:'pwdUnlock'})\">{{passwords.unlock}}</button></div>");
+                }
+
+                body.Append("</div></section></div>");
+                body.Append("<script>function post(o){try{window.chrome.webview.postMessage(JSON.stringify(o));}catch(e){}}</script>");
+                return Page("{{passwords.title}}", "{{passwords.subtitle}}", body.ToString());
+            }
+
+            bool hasMaster = store != null && store.HasMasterPassword;
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{passwords.master.title}}</h2>")
+                .Append("<p>{{passwords.master.desc}}</p></div><div class=\"card-body\">");
+            body.Append("<div class=\"field-row\"><span class=\"label\">{{passwords.master.label}}</span>")
+                .Append("<span class=\"control\"><span>")
+                .Append(hasMaster ? "{{passwords.master.isSet}}" : "{{passwords.master.none}}")
+                .Append("</span></span></div>");
+            body.Append("<div class=\"button-row\">")
+                .Append("<button onclick=\"post({cmd:'pwdSetMaster'})\">")
+                .Append(hasMaster ? "{{passwords.master.change}}" : "{{passwords.master.set}}")
+                .Append("</button>");
+
+            if (hasMaster)
+            {
+                body.Append("<button class=\"danger\" onclick=\"post({cmd:'pwdClearMaster'})\">{{passwords.master.clear}}</button>");
+            }
+
+            body.Append("</div></div></section>");
+
+            body.Append("<section class=\"card\"><div class=\"card-head\"><h2>{{passwords.list.title}}</h2>")
+                .Append("<p>{{passwords.list.desc}}</p></div><div class=\"card-body\">");
+
+            List<PasswordEntry> entries = new List<PasswordEntry>();
+
+            if (store != null && store.Entries != null)
+            {
+                entries.AddRange(store.Entries);
+                entries.Sort(delegate(PasswordEntry a, PasswordEntry b) { return b.UpdatedUtc.CompareTo(a.UpdatedUtc); });
+            }
+
+            if (entries.Count == 0)
+            {
+                body.Append("<div class=\"empty\">{{passwords.empty}}</div>");
+            }
+            else
+            {
+                body.Append("<div class=\"filters\"><input id=\"pwSearch\" class=\"search\" type=\"text\" placeholder=\"{{passwords.search}}\" oninput=\"filterPw()\"></div>");
+            }
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                PasswordEntry entry = entries[i];
+                string id = Escape(entry.Id);
+                string searchKey = Escape(((entry.Site ?? string.Empty) + " " + (entry.Username ?? string.Empty)).ToLowerInvariant());
+                body.Append("<div class=\"row pw-row\" data-search=\"").Append(searchKey).Append("\">")
+                    .Append("<span class=\"pw-site\">").Append(Escape(entry.Site)).Append("</span>")
+                    .Append("<span class=\"pw-user\">").Append(Escape(entry.Username)).Append("</span>")
+                    .Append("<span class=\"pw-pass\" data-pw=\"").Append(Escape(Json(entry.Password))).Append("\">••••••</span>")
+                    .Append("<button onclick=\"togglePw(this)\">{{passwords.show}}</button>")
+                    .Append("<button onclick=\"post({cmd:'pwdCopyUser',id:'").Append(id).Append("'})\">{{passwords.copyUser}}</button>")
+                    .Append("<button onclick=\"post({cmd:'pwdCopy',id:'").Append(id).Append("'})\">{{passwords.copy}}</button>")
+                    .Append("<button class=\"danger\" onclick=\"post({cmd:'pwdDelete',id:'").Append(id).Append("'})\">{{passwords.delete}}</button>")
+                    .Append("</div>");
+            }
+
+            if (entries.Count > 0)
+            {
+                body.Append("<div id=\"pwNoMatch\" class=\"empty\" style=\"display:none\">{{passwords.noMatch}}</div>");
+            }
+
+            body.Append("</div></section></div>");
+
+            body.Append("<script>");
+            body.Append("var PWD_MASK=String.fromCharCode(8226,8226,8226,8226,8226,8226);");
+            body.Append("function post(o){try{window.chrome.webview.postMessage(JSON.stringify(o));}catch(e){}}");
+            body.Append("function togglePw(btn){var span=btn.parentNode.querySelector('.pw-pass');"
+                + "var hidden=span.getAttribute('data-hidden')!=='1';"
+                + "if(hidden){try{span.textContent=JSON.parse(span.getAttribute('data-pw'));}catch(e){span.textContent=span.getAttribute('data-pw');}"
+                + "span.setAttribute('data-hidden','1');btn.textContent='{{passwords.hide}}';}"
+                + "else{span.textContent=PWD_MASK;span.setAttribute('data-hidden','0');btn.textContent='{{passwords.show}}';}}");
+            body.Append("function filterPw(){var box=document.getElementById('pwSearch');var q=box?(box.value||'').trim().toLowerCase():'';"
+                + "var rows=document.querySelectorAll('.pw-row');var shown=0;"
+                + "for(var i=0;i<rows.length;i++){var r=rows[i];var ok=!q||(r.getAttribute('data-search')||'').indexOf(q)>=0;"
+                + "r.style.display=ok?'flex':'none';if(ok){shown++;}}"
+                + "var no=document.getElementById('pwNoMatch');if(no){no.style.display=shown?'none':'block';}}");
+            body.Append("</script>");
+
+            return Page("{{passwords.title}}", "{{passwords.subtitle}}", body.ToString());
         }
 
         private static void AppendTextRow(StringBuilder sb, string id, string label, string value, string hint)
@@ -1563,6 +1688,10 @@ snapshotTree();
                 + ".dir-row input[type=text]{flex:1;width:auto;min-width:0}"
                 + ".dir-row button{flex:0 0 auto}"
                 + ".card-body .check{margin:0}"
+                + ".pw-row{gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}"
+                + ".pw-site{flex:0 0 200px;font-weight:600;overflow-wrap:anywhere}"
+                + ".pw-user{flex:1 1 120px;min-width:80px;overflow-wrap:anywhere}"
+                + ".pw-pass{font-family:Consolas,monospace;color:var(--muted);flex:0 0 auto}"
                 + "button.primary{background:var(--link);border-color:var(--link);color:#ffffff;font-weight:600}"
                 + "@media (max-width:640px){.field-row{flex-direction:column;align-items:stretch;gap:6px}"
                 + ".field-row>.label{width:auto;flex:none}}"

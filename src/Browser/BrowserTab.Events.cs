@@ -405,10 +405,26 @@ namespace VantageLite.Browser
                 return;
             }
 
+            string source = null;
+
+            try
+            {
+                source = e.Source;
+            }
+            catch
+            {
+            }
+
             EventHandler<string> handler = WebMessage;
             if (handler != null)
             {
                 handler(this, message);
+            }
+
+            EventHandler<TabMessageEventArgs> detailed = DetailedMessage;
+            if (detailed != null)
+            {
+                detailed(this, new TabMessageEventArgs(this, message, source));
             }
         }
 

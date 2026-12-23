@@ -264,6 +264,12 @@ namespace VantageLite.Browser
 
                 // 快捷键兜底：页面聚焦时 WinForms 收不到按键。
                 await core.AddScriptToExecuteOnDocumentCreatedAsync(ShortcutScript.Source);
+
+                // 密码保存/自动填充：隐私工作区不注入。
+                if (PasswordAutofillEnabled && !_privateMode)
+                {
+                    await core.AddScriptToExecuteOnDocumentCreatedAsync(PasswordScript.Source);
+                }
             }
             catch (Exception)
             {

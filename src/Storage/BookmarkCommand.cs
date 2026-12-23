@@ -99,5 +99,8 @@ namespace VantageLite.Storage
 
         [DataMember(Name = "language", Order = 30, EmitDefaultValue = false)]
         public string Language { get; set; }
+
+        [DataMember(Name = "passwords", Order = 31, EmitDefaultValue = false)]
+        public bool? SavePasswords { get; set; }
     }
 }

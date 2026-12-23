@@ -21,6 +21,7 @@ namespace VantageLite.Browser
         private int _suspendAfterSeconds;
         private int _discardAfterMinutes;
         private double _defaultZoomFactor = 1.0;
+        private bool _passwordAutofillEnabled;
         private readonly List<BrowserTab> _tabs;
         private readonly Timer _maintenanceTimer;
 
@@ -35,6 +36,7 @@ namespace VantageLite.Browser
         public event EventHandler<string> NewWindowRequested;
         public event EventHandler<NavigatedEventArgs> Navigated;
         public event EventHandler<string> WebMessage;
+        public event EventHandler<TabMessageEventArgs> DetailedMessage;
         public event EventHandler LastTabClosed;
         public event EventHandler<CoreWebView2DownloadStartingEventArgs> DownloadStarting;
         public event EventHandler<bool> FullScreenChanged;
@@ -114,6 +116,25 @@ namespace VantageLite.Browser
         }
 
         /// <summary>
+        /// 密码保存/自动填充开关：影响之后创建的标签（旧标签已注入的脚本由宿主忽略消息）。
+        /// </summary>
+        public void SetPasswordAutofillEnabled(bool enabled)
+        {
+            _passwordAutofillEnabled = enabled && !_privateMode;
+
+            for (int i = 0; i < _tabs.Count; i++)
+            {
+                BrowserTab tab = _tabs[i];
+                tab.PasswordAutofillEnabled = _passwordAutofillEnabled;
+
+                if (tab.IsLive && _passwordAutofillEnabled)
+                {
+                    tab.InstallPasswordScript();
+                }
+            }
+        }
+
+        /// <summary>
         /// 全局默认缩放：立即应用到现有标签，新/恢复的标签创建时继承。
         /// </summary>
         public void SetDefaultZoomFactor(double factor)
@@ -166,6 +187,7 @@ namespace VantageLite.Browser
             BrowserTab tab = new BrowserTab(_nextId++, _environment, _enableDevTools, url, internalAddress, internalHtml, _privateMode);
             tab.DefaultZoomFactor = _defaultZoomFactor;
             tab.InternalHtmlProvider = InternalHtmlProvider;
+            tab.PasswordAutofillEnabled = _passwordAutofillEnabled && !_privateMode;
             WireTab(tab);
             _tabs.Add(tab);
             _host.Controls.Add(tab);
@@ -238,6 +260,7 @@ namespace VantageLite.Browser
             BrowserTab tab = new BrowserTab(_nextId++, _environment, _enableDevTools, url, internalAddress, null, _privateMode);
             tab.DefaultZoomFactor = _defaultZoomFactor;
             tab.InternalHtmlProvider = InternalHtmlProvider;
+            tab.PasswordAutofillEnabled = _passwordAutofillEnabled && !_privateMode;
 
             if (!string.IsNullOrWhiteSpace(title))
             {
@@ -258,6 +281,7 @@ namespace VantageLite.Browser
             tab.NewWindowRequested += TabNewWindowRequested;
             tab.Navigated += TabNavigated;
             tab.WebMessage += TabWebMessage;
+            tab.DetailedMessage += TabDetailedMessage;
             tab.DownloadStarting += TabDownloadStarting;
             tab.FullScreenChanged += TabFullScreenChanged;
             tab.ZoomFactorChanged += TabZoomFactorChanged;

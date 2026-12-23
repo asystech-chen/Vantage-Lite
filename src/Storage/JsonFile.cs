@@ -38,6 +38,7 @@ namespace VantageLite.Storage
         public const string DefaultHomeMode = "asys";
         public const bool DefaultRestoreSession = false;
         public const int DefaultZoomPercentValue = 100;
+        public const bool DefaultSavePasswords = true;
 
         [DataMember(Name = "home", Order = 0)]
         public string HomeUrl { get; set; }
@@ -109,6 +110,10 @@ namespace VantageLite.Storage
         [DataMember(Name = "language", Order = 23)]
         public string Language { get; set; }
 
+        /// <summary>保存登录密码（密码库功能总开关），默认开启。</summary>
+        [DataMember(Name = "passwords", Order = 24)]
+        public bool SavePasswords { get; set; }
+
         [OnDeserializing]
         private void OnDeserializing(StreamingContext context)
         {
@@ -132,6 +137,7 @@ namespace VantageLite.Storage
             ShowZoomControls = false;
             EnableContentFilter = false;
             Language = "auto";
+            SavePasswords = DefaultSavePasswords;
             // HomeMode 故意不填：旧配置由 MainForm 按 HomeUrl 推断。
         }
 
@@ -160,7 +166,8 @@ namespace VantageLite.Storage
                 PinnedTabs = true,
                 DefaultZoomPercent = DefaultZoomPercentValue,
                 ShowZoomControls = false,
-                Language = "auto"
+                Language = "auto",
+                SavePasswords = DefaultSavePasswords
             };
         }
     }

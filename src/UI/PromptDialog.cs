@@ -219,6 +219,99 @@ namespace VantageLite.UI
             }
         }
 
+        /// <summary>
+        /// 密码/主密码输入框：掩码显示。返回 null = 取消，空串 = 跳过（allowSkip 时），否则输入内容。
+        /// </summary>
+        public static string AskSecret(IWin32Window owner, string title, string label, string hint, bool allowSkip)
+        {
+            using (Form form = new Form())
+            {
+                form.Icon = VantageLite.Theming.AppIcon.Create();
+                form.Text = title;
+                form.AutoScaleMode = AutoScaleMode.Dpi;
+                form.AutoScaleDimensions = new SizeF(96F, 96F);
+                form.StartPosition = FormStartPosition.CenterParent;
+                form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                form.ClientSize = new Size(380, hint != null ? 160 : 132);
+                form.MinimizeBox = false;
+                form.MaximizeBox = false;
+                form.ShowInTaskbar = false;
+                form.Font = ThemeFonts.Ui(9.5F);
+
+                ThemePalette palette = ThemeManager.Current;
+                form.BackColor = palette.WindowBackground;
+                form.ForeColor = palette.TextPrimary;
+
+                Label caption = new Label();
+                caption.Text = label;
+                caption.Left = 16;
+                caption.Top = 16;
+                caption.Width = 340;
+                caption.ForeColor = palette.TextSecondary;
+
+                TextBox box = new TextBox();
+                box.Left = 16;
+                box.Top = 42;
+                box.Width = 348;
+                box.UseSystemPasswordChar = true;
+                box.BorderStyle = BorderStyle.FixedSingle;
+                box.BackColor = palette.AddressBackground;
+                box.ForeColor = palette.TextPrimary;
+
+                int buttonsTop = 82;
+
+                if (hint != null)
+                {
+                    Label hintLabel = new Label();
+                    hintLabel.Text = hint;
+                    hintLabel.Left = 16;
+                    hintLabel.Top = 72;
+                    hintLabel.Width = 340;
+                    hintLabel.Height = 20;
+                    hintLabel.ForeColor = palette.TextSecondary;
+                    form.Controls.Add(hintLabel);
+                    buttonsTop = 100;
+                }
+
+                Button ok = new FlatButton();
+                ok.Text = Loc.T("common.ok");
+                ok.DialogResult = DialogResult.OK;
+                ok.Left = 208;
+                ok.Top = buttonsTop;
+                ok.Width = 74;
+                ApplyButtonTheme(ok, palette);
+
+                Button cancel = new FlatButton();
+                cancel.Text = Loc.T(allowSkip ? "common.skip" : "common.cancel");
+                cancel.DialogResult = allowSkip ? DialogResult.Ignore : DialogResult.Cancel;
+                cancel.Left = 290;
+                cancel.Top = buttonsTop;
+                cancel.Width = 74;
+                ApplyButtonTheme(cancel, palette);
+
+                form.Controls.Add(caption);
+                form.Controls.Add(box);
+                form.Controls.Add(ok);
+                form.Controls.Add(cancel);
+                form.AcceptButton = ok;
+                form.CancelButton = cancel;
+
+                form.Shown += delegate
+                {
+                    ThemeManager.ApplyWindowTheme(form);
+                    box.Focus();
+                };
+
+                DialogResult result = form.ShowDialog(owner);
+                if (result == DialogResult.OK)
+                {
+                    return box.Text ?? string.Empty;
+                }
+
+                return result == DialogResult.Ignore ? string.Empty : null;
+            }
+        }
+
         private static void ApplyButtonTheme(Button button, ThemePalette palette)
         {
             button.FlatStyle = FlatStyle.Flat;

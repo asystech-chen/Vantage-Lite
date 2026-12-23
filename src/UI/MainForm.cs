@@ -151,6 +151,9 @@ namespace VantageLite.UI
             // 内容过滤：内核与规则在任何 WebView2 创建之前初始化（默认关闭）。
             VantageLite.Filter.FilterRuntime.Initialize(_settings, AppPaths.DataDirectory);
 
+            // 密码库：先尝试用本机 DPAPI 自动解锁（换机才需要主密码）。
+            InitializePasswords();
+
             // 首帧缩放先按「系统 DPI × 文本缩放」定好，控件创建即使用正确尺寸，
             // 避免窗口先按 100% 渲染、等 WebView2 上报后再整体重排。
             using (System.Drawing.Graphics screen = System.Drawing.Graphics.FromHwnd(IntPtr.Zero))
@@ -247,6 +250,7 @@ namespace VantageLite.UI
                 _normalTabManager.InternalHtmlProvider = BuildInternalPageHtml;
                 _normalTabManager.SetDownloadDirectory(_settings.DownloadDirectory);
                 _normalTabManager.SetDefaultZoomFactor(_settings.DefaultZoomPercent / 100.0);
+                _normalTabManager.SetPasswordAutofillEnabled(_settings.SavePasswords);
                 ApplyZoomMode();
 
                 _tabStrip.TabSelected += TabStrip_TabSelected;

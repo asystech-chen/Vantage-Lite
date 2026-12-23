@@ -101,6 +101,15 @@ namespace VantageLite.Browser
             }
         }
 
+        private void TabDetailedMessage(object sender, TabMessageEventArgs e)
+        {
+            EventHandler<TabMessageEventArgs> handler = DetailedMessage;
+            if (handler != null)
+            {
+                handler(sender, e);
+            }
+        }
+
         private void TabNewWindowRequested(object sender, string url)
         {
             EventHandler<string> handler = NewWindowRequested;

@@ -59,6 +59,7 @@ namespace VantageLite.UI
             manager.NewWindowRequested += TabManager_NewWindowRequested;
             manager.Navigated += TabManager_Navigated;
             manager.WebMessage += TabManager_WebMessage;
+            manager.DetailedMessage += TabManager_DetailedMessage;
             manager.LastTabClosed += TabManager_LastTabClosed;
             manager.FullScreenChanged += TabManager_FullScreenChanged;
             manager.ZoomFactorChanged += TabManager_ZoomFactorChanged;
@@ -118,6 +119,7 @@ namespace VantageLite.UI
                 privateManager.InternalHtmlProvider = BuildInternalPageHtml;
                 privateManager.SetDownloadDirectory(_settings.DownloadDirectory);
                 privateManager.SetDefaultZoomFactor(_settings.DefaultZoomPercent / 100.0);
+                privateManager.SetPasswordAutofillEnabled(false);
                 WireTabManager(privateManager);
 
                 privateDownloads = new DownloadManager(

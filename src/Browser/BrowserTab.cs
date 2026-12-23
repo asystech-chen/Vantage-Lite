@@ -63,6 +63,30 @@ namespace VantageLite.Browser
         }
 
         /// <summary>
+        /// 是否注入页面密码脚本（隐私工作区始终关闭）。
+        /// </summary>
+        public bool PasswordAutofillEnabled { get; set; }
+
+        /// <summary>补注入密码脚本（设置页中途开启时对已存在的标签生效）。</summary>
+        public void InstallPasswordScript()
+        {
+            CoreWebView2 core = _core;
+
+            if (core == null || _disposed || _privateMode || !PasswordAutofillEnabled)
+            {
+                return;
+            }
+
+            try
+            {
+                _ = core.AddScriptToExecuteOnDocumentCreatedAsync(PasswordScript.Source);
+            }
+            catch
+            {
+            }
+        }
+
+        /// <summary>
         /// 隐私工作区标签：WebView2 使用 InPrivate Profile，数据不落默认 Profile。
         /// </summary>
         public bool IsPrivate
@@ -309,6 +333,7 @@ namespace VantageLite.Browser
         public event EventHandler<NavigatedEventArgs> Navigated;
         public event EventHandler<NavigationFailedEventArgs> NavigationFailed;
         public event EventHandler<string> WebMessage;
+        public event EventHandler<TabMessageEventArgs> DetailedMessage;
         public event EventHandler FaviconChanged;
         public event EventHandler AudioStateChanged;
         public event EventHandler<bool> FullScreenChanged;

@@ -9,3 +9,5 @@ Logs/
 UserData/
 data/
 *.zip
+
+/AGENTS.md
